@@ -1,0 +1,33 @@
+/* Formas orbitais e camadas independentes para a abertura. */
+.welcome{grid-template-columns:minmax(320px,1.08fr) minmax(430px,1fr);gap:4vw;overflow:clip}
+.welcome-art{isolation:isolate;overflow:visible;background:none;border:0;border-radius:50%;aspect-ratio:1/1.04;box-shadow:none}
+.welcome-art::before,.welcome-art::after{content:'';position:absolute;z-index:-1;pointer-events:none;border-radius:50%;left:50%;top:47%;transform:translate(-50%,-50%)}
+.welcome-art::before{width:94%;aspect-ratio:1;background:radial-gradient(circle,#0c455a66 0%,#0a293c44 50%,transparent 72%);box-shadow:0 0 65px #0298df12;border:1px solid #46c9ec18}
+.welcome-art::after{width:108%;height:47%;border:1px solid #5ad4ee24;transform:translate(-50%,-50%) rotate(-28deg)}
+.scientist-stage{position:relative;flex-shrink:0;width:119%;aspect-ratio:3/2;transform:translateY(-3%)}
+.welcome-art .scientist-body{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;padding:0;filter:drop-shadow(0 0 5px #12caff55) drop-shadow(0 0 15px #008cdd22);pointer-events:none}
+.art-caption{bottom:3%;font-size:11px;letter-spacing:2px;color:#79ccdf}
+.floating-globe{position:absolute;top:28.3%;left:6.9%;width:22.1%;aspect-ratio:1;z-index:2;animation:levitate 5.5s ease-in-out infinite;pointer-events:none;will-change:transform}
+.floating-globe.right-globe{left:auto;right:6.9%;animation-delay:-2.3s;animation-duration:6.2s}
+.aqua-globe{position:absolute;inset:0;border-radius:50%;border:1px solid #7df6ffcc;background:radial-gradient(ellipse at 27% 20%,#d5ffff9c 0%,#79efff36 10%,transparent 29%),radial-gradient(ellipse at 51% 89%,#38dfed70 0%,transparent 48%),radial-gradient(circle at 46% 38%,#0e6e7f44,#072d4288 60%,#25d5e955 88%,#b7ffffaa 98%);box-shadow:inset 4px 6px 11px #e3ffff27,inset -9px -10px 19px #00132999,inset 0 0 13px #44f3ff66,0 0 12px #16dbe936,0 16px 23px #00111d66;overflow:hidden}
+.aqua-globe::before{content:'';position:absolute;left:13%;top:9%;width:34%;height:15%;border-radius:50%;background:linear-gradient(160deg,#efffffce,#b9ffff0d);transform:rotate(-35deg);filter:blur(.8px)}
+.aqua-globe::after{content:'';position:absolute;inset:5%;border-radius:50%;border-bottom:3px solid #6ff3ff55;box-shadow:inset 0 -9px 14px #39cee833;pointer-events:none}
+.aqua-globe svg{width:100%;height:100%;min-height:0;max-height:none;filter:drop-shadow(0 0 3px #27e7f277);opacity:.9;touch-action:auto}
+.levitation-shadow{position:absolute;left:22%;top:106%;width:56%;height:6%;border-radius:50%;background:#26cee75c;filter:blur(6px);animation:shadow-breathe 5.5s ease-in-out infinite}
+.right-globe .levitation-shadow{animation-delay:-2.3s;animation-duration:6.2s}
+button,.tabs button,#difficulty,.tools select{border-radius:999px}
+.activity-card{border-radius:999px;padding:24px;gap:18px;background:linear-gradient(120deg,#173a48d9,#0d2634);box-shadow:inset 0 1px 0 #a0f5ec12,0 10px 24px #0000001c}
+.activity-icon{width:78px;height:78px;border-radius:50%;background:radial-gradient(circle at 30% 25%,#347d8a,#123943 62%,#0b202c);box-shadow:inset 0 1px 2px #9efff14d,inset -6px -6px 14px #03141c77,0 0 16px #23d7cf10;border:1px solid #6edfd847}
+.ionic-icon{background:radial-gradient(circle at 30% 25%,#7c5b4e,#352a35 62%,#211e2c);border-color:#efc18a55}
+.activity-enter{border:1px solid #67d1b44d;border-radius:999px;padding:9px 13px}
+.element,.element:has(.compound-tag){min-width:92px;width:92px;height:92px;border-radius:50%;padding:10px 3px;background:radial-gradient(circle at 29% 20%,color-mix(in srgb,var(--atom) 23%,#173544),#0b2230 65%,#06151e 100%);box-shadow:inset 0 2px 4px #efffff1a,inset -5px -6px 12px #00000044,0 4px 10px #00000022}
+.element:hover{transform:translateY(-3px);box-shadow:inset 0 2px 4px #efffff26,0 0 16px color-mix(in srgb,var(--atom) 20%,transparent)}
+.element b{font-size:23px}.element small{font-size:11px}.compound-tag{font-size:9px;margin-top:3px}
+.challenge{border-radius:35px;padding:9px 12px;gap:10px}
+.challenge .formula{width:70px;height:70px;min-width:70px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:15px;background:radial-gradient(circle at 30% 25%,#29616b,#102f3c 70%);box-shadow:inset 0 1px 0 #92e6d633,inset -4px -4px 10px #00141c55}
+.lesson{border-radius:22px;border-left:0;border:1px solid #6fa6ad33}.workspace{border-radius:42px}.workspace-caption{padding-left:24px;padding-right:24px}#result:not(:empty){border-radius:24px}dialog{border-radius:32px}
+@keyframes levitate{0%,100%{transform:translateY(-4%)}50%{transform:translateY(-12%)}}
+@keyframes shadow-breathe{0%,100%{opacity:.5;transform:translateY(0) scaleX(1)}50%{opacity:.23;transform:translateY(130%) scaleX(.72)}}
+@media(max-width:1050px){.welcome{grid-template-columns:minmax(280px,.95fr) minmax(370px,1.05fr);gap:26px;padding:35px 20px}.scientist-stage{width:117%}.activity-card{padding:18px;gap:12px}.activity-icon{width:67px;height:67px}.welcome-content h1{font-size:34px}.element,.element:has(.compound-tag){width:84px;height:84px;min-width:84px}.challenge .formula{width:60px;height:60px;min-width:60px;font-size:14px}}
+@media(max-width:760px){.welcome{display:flex;flex-direction:column;padding:20px 18px;gap:14px;overflow:hidden}.welcome-art{width:min(100%,470px);aspect-ratio:1.38}.scientist-stage{width:112%}.art-caption{bottom:0;font-size:9px}.welcome-content{position:relative;z-index:3}.welcome-content h1{font-size:32px}.activity-card{padding:17px 15px;border-radius:48px}.activity-icon{width:62px;height:62px}.activity-copy strong{font-size:17px}.activity-copy>span{font-size:13px}.activity-copy small{font-size:11px}.element,.element:has(.compound-tag){width:76px;height:76px;min-width:76px;padding:7px 2px}.element b{font-size:20px}.element small{font-size:10px}.compound-tag{font-size:8px}.workspace{border-radius:30px}.challenge{border-radius:32px;min-width:175px}.challenge .formula{width:56px;height:56px;min-width:56px}}
+@media(prefers-reduced-motion:reduce){.floating-globe,.levitation-shadow{animation:none;will-change:auto}.floating-globe{transform:translateY(-6%)}.activity-card:hover,.element:hover{transform:none}}

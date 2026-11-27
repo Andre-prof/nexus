@@ -9,3 +9,5 @@ Covalentes: dois átomos iguais; dois diferentes; mais de dois átomos; três el
 Modelo introdutório: dueto para H, octeto usual para C/N/O/F/P/S/Cl nos desafios propostos. Não modela radicais, octetos expandidos, geometria 3D, energia ou polaridade quantitativa. Íons já formados no módulo iônico; as linhas são pareamentos didáticos de carga, não ligações covalentes nem uma representação completa do retículo.
 
 Verificação: `node check.cjs` e `node --check dist/app.js`.
+
+Abertura com cientista maior e glow azul, esferas aqua em camadas independentes com flutuação, detalhes orbitais e controles arredondados. A animação respeita a preferência `prefers-reduced-motion` do dispositivo. A direção visual está em `dist/orbital.css`; a camada do cientista e seu prompt estão documentados em `image-prompt.md`.

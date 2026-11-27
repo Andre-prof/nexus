@@ -1,5 +1,15 @@
 # Ilustração da abertura
 
+## Camada atual para animação
+
+A abertura usa `dist/assets/cientista-camada-glow.png`, criada com ImageGen integrado. As duas esferas são camadas independentes em HTML/SVG/CSS, com gradientes aqua, reflexos, órbitas e flutuação. As imagens anteriores foram preservadas.
+
+Prompt da edição da camada do cientista:
+
+Edit this exact front-facing scientist illustration for layered web animation. Keep the same overall 1536 by 1024 landscape composition, scientist body position, scale, goggles, black silhouette, hair, laboratory coat, lapels, shirt collar, tie, hands and arms. REMOVE BOTH ATOM GLOBES COMPLETELY and remove their surrounding haze, leaving both palms up and EMPTY at exactly the same positions, ready for separate animated globes to hover above them. This is a body-only transparent animation layer; no globes, atoms, balls or objects anywhere. Keep the arms/hands complete and anatomically readable. Increase the scientist's thin cyan-blue contour glow moderately compared to source (about 25 percent stronger), elegant luminous blue rim around head shoulders arms and coat plus clear neon-blue lapel/shirt/tie/goggle details, narrow soft halo only. Solid dark black/navy silhouette dominates. Do not return to the previously excessive fog or broad radiant energy cloud. Genuine transparent background. No words, borders or scenery. Keep the full scientist and both empty hands within frame; preserve original position so animated globes can be placed over the palms.
+
+## Versão anterior estática
+
 Versão atualmente utilizada: `dist/assets/cientista-neon-suave-aqua.png`, gerada com ImageGen integrado. As variantes anteriores foram preservadas.
 
 Prompt da última revisão:
