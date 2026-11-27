@@ -1,4 +1,5 @@
 /* Orientação dos domínios livres no plano didático. Ângulos em radianos. */
+const COVALENT_MERGE_DISTANCE=124;
 function electronDomains(atom,element,bonds,order=1){
  const used=bonds.reduce((n,b)=>n+((b.a===atom.id||b.b===atom.id)?b.order:0),0);
  const free=Math.max(0,element.max-used),groups=[];
@@ -18,8 +19,8 @@ function covalentBondState(a,b,ea,eb,bonds,order){
  const baseBonds=existing?bonds.filter(v=>v!==existing):bonds;
  const used=id=>baseBonds.reduce((n,v)=>n+((v.a===id||v.b===id)?v.order:0),0);
  if(used(a.id)+order>ea.max||used(b.id)+order>eb.max)return {ok:false,message:'Essa ordem ultrapassa a capacidade de um dos átomos. Confira o seletor acima da bancada.'};
- if(Math.hypot(a.x-b.x,a.y-b.y)>124)return {ok:false,message:'Os domínios precisam estar alinhados e os átomos próximos. Mova pelo centro para aproximar.'};
+ if(Math.hypot(a.x-b.x,a.y-b.y)>COVALENT_MERGE_DISTANCE)return {ok:false,message:'Os domínios precisam estar alinhados e os átomos próximos. Mova pelo centro para aproximar.'};
  if(!alignedDomains(a,b,ea,eb,baseBonds,order))return {ok:false,message:'Gire os domínios verdes dos dois átomos para que apontem um para o outro. Depois aproxime para mesclar.'};
  return {ok:true,baseBonds,existing};
 }
-if(typeof module!=='undefined')module.exports={electronDomains,angleDistance,alignedDomains,initialBondOrder,covalentBondState};
+if(typeof module!=='undefined')module.exports={COVALENT_MERGE_DISTANCE,electronDomains,angleDistance,alignedDomains,initialBondOrder,covalentBondState};
