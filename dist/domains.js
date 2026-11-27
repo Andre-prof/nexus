@@ -11,4 +11,15 @@ function alignedDomains(a,b,ea,eb,bonds,order=1){
  const angle=Math.atan2(b.y-a.y,b.x-a.x),tolerance=28*Math.PI/180;
  return electronDomains(a,ea,bonds,order).some(d=>d.bonding&&d.electrons>=order&&angleDistance(d.angle,angle)<=tolerance)&&electronDomains(b,eb,bonds,order).some(d=>d.bonding&&d.electrons>=order&&angleDistance(d.angle,angle+Math.PI)<=tolerance);
 }
-if(typeof module!=='undefined')module.exports={electronDomains,angleDistance,alignedDomains};
+function initialBondOrder(challenge){const orders=new Set((challenge.solution||[]).map(b=>b[2]));return orders.size===1?[...orders][0]:1}
+function covalentBondState(a,b,ea,eb,bonds,order){
+ const existing=bonds.find(v=>(v.a===a.id&&v.b===b.id)||(v.a===b.id&&v.b===a.id));
+ if(existing?.order===order)return {ok:false,message:'Essa ligação já tem a ordem escolhida.'};
+ const baseBonds=existing?bonds.filter(v=>v!==existing):bonds;
+ const used=id=>baseBonds.reduce((n,v)=>n+((v.a===id||v.b===id)?v.order:0),0);
+ if(used(a.id)+order>ea.max||used(b.id)+order>eb.max)return {ok:false,message:'Essa ordem ultrapassa a capacidade de um dos átomos. Confira o seletor acima da bancada.'};
+ if(Math.hypot(a.x-b.x,a.y-b.y)>124)return {ok:false,message:'Os domínios precisam estar alinhados e os átomos próximos. Mova pelo centro para aproximar.'};
+ if(!alignedDomains(a,b,ea,eb,baseBonds,order))return {ok:false,message:'Gire os domínios verdes dos dois átomos para que apontem um para o outro. Depois aproxime para mesclar.'};
+ return {ok:true,baseBonds,existing};
+}
+if(typeof module!=='undefined')module.exports={electronDomains,angleDistance,alignedDomains,initialBondOrder,covalentBondState};
