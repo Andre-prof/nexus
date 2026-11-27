@@ -1,5 +1,13 @@
 # Ilustração da abertura
 
+Versão atualmente utilizada: `dist/assets/cientista-neon-suave-aqua.png`, gerada com ImageGen integrado. As variantes anteriores foram preservadas.
+
+Prompt da última revisão:
+
+Edit IMAGE 1 (scientist with two glossy aqua atom spheres). IMAGE 2 is ONLY a reference for the MUCH LOWER brightness and thin contour glow on the SCIENTIST BODY. Explicitly IGNORE the globes in image 2: their colors, shape and flat rendering are rough and must NOT be copied. Preserve the two AQUA/CYAN translucent GLASS WATER SPHERES from image 1, with their spherical 3D volume, atom nuclei, orbit lines, subtle curved reflections and refraction. Keep BOTH globes aqua cyan, not amber. REQUIRED EDIT: dramatically reduce the excessive neon intensity everywhere. Remove the entire broad blue mist, glowing background clouds, particles and overexposure. Scientist stays a solid BLACK silhouette facing forward with goggles, lab coat lapels, shirt collar and tie, both hands up. Use thin restrained pale-cyan blue contour lines similar to image 2, with ONLY a very narrow soft blue halo hugging the figure outline. Large dark negative space, mostly black silhouette, elegant quiet glow instead of fluorescent flood. Sphere reflections restrained, no halo clouds around globes. Transparent background, full figure fully inside frame, no words, no extra objects. Preserve 3D aqua spheres from image 1 while matching the subdued body outline strength from image 2.
+
+## Histórico de geração
+
 Gerada com a ferramenta integrada ImageGen, usando a referência de silhueta enviada pelo usuário.
 
 Prompt final:
