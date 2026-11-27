@@ -29,3 +29,5 @@ run("drag={id:1,kind:'move'}");handlers.pointerup({});assert.equal(run('bonds.le
 run('atoms[1].x=224;draw()');assert.equal(guides(),1,'tracejado no limite exato quando alinhados');
 run("drag={id:1,kind:'move'}");handlers.pointerup({});assert.equal(run('bonds.length'),1,'união no mesmo limite do tracejado');
 console.log('Tracejado e união conferidos: ausentes fora do alinhamento/distância e presentes no limite de 124 unidades.');
+run("reset();atoms=[{id:1,el:'O',x:100,y:100,rotation:0},{id:2,el:'O',x:100,y:180,rotation:0},{id:3,el:'O',x:210,y:100,rotation:Math.PI}];drag={id:1,kind:'move'}");handlers.pointerup({});
+assert.equal(run('bonds.length'),1,'um vizinho desalinhado não bloqueia outro alinhado');assert(run('bonds[0].a===1&&bonds[0].b===3'));

@@ -24,6 +24,8 @@ assert.equal(oldSingle.length,1,'planejamento não remove ligação antes de val
 assert(!covalentBondState({...a,rotation:Math.PI/2},b,ELEMENTS.O,ELEMENTS.O,oldSingle,2).ok);
 assert(!covalentBondState(a,b,ELEMENTS.H,ELEMENTS.H,oldSingle,2).ok);
 assert(!covalentBondState(a,{...b,x:400},ELEMENTS.O,ELEMENTS.O,[],2).ok);
+assert(covalentBondState({...a,rotation:34*Math.PI/180},{...b,rotation:146*Math.PI/180},ELEMENTS.O,ELEMENTS.O,[],2).ok,'alinhamento aproximado recebe encaixe');
+assert(!covalentBondState({...a,rotation:45*Math.PI/180},b,ELEMENTS.O,ELEMENTS.O,[],2).ok,'fora da tolerância continua recusado');
 // Every connection in every target must remain possible after previous bonds,
 // with a rotation chosen to orient an available domain toward the new partner.
 let connections=0;
