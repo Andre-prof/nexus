@@ -3,7 +3,7 @@
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
 class Element{
  constructor(){this.children=[];this.attrs={};this.value='1';this.parentElement={};this.style={setProperty(){}};this.classList={toggle(){}}}
- replaceChildren(){this.children=[]}append(...nodes){this.children.push(...nodes)}appendChild(n){this.children.push(n)}setAttribute(k,v){this.attrs[k]=String(v)}focus(){}
+ replaceChildren(){this.children=[]}append(...nodes){this.children.push(...nodes)}appendChild(n){this.children.push(n)}setAttribute(k,v){this.attrs[k]=String(v)}focus(){}querySelector(){return null}
 }
 const nodes=new Map(),handlers={};const context=vm.createContext({
  document:{getElementById(id){if(!nodes.has(id))nodes.set(id,new Element());return nodes.get(id)},createElement(){return new Element()},createElementNS(){return new Element()},addEventListener(){}},

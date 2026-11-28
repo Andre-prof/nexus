@@ -14,7 +14,7 @@ Teste da transferência: `node check-ionic.cjs`. O teste de navegador `node brow
 
 Verificação: `node check.cjs` e `node --check dist/app.js`.
 
-Ligações covalentes exigem orientação: arraste a borda ou os domínios para girar e o centro para mover. Os domínios verdes dos dois átomos precisam apontar um para o outro (tolerância de 36°, com encaixe no alinhamento exato ao soltar) e estar próximos antes da mesclagem. Q/E também giram. A escolha da ordem reorganiza os elétrons livres em grupos de 1, 2 ou 3 para a ligação. Pares não ligantes aparecem em roxo; os domínios livres podem ser reorientados sem desfazer conexões existentes neste modelo 2D. Testes de orientação: `node check-domains.cjs`.
+Ligações covalentes exigem orientação: arraste um domínio para girar somente seus elétrons, a borda para girar o conjunto e o centro para mover. Os domínios verdes dos dois átomos precisam apontar um para o outro (tolerância de 36°, com encaixe no alinhamento exato ao soltar) e estar próximos antes da mesclagem. Q/E giram o domínio selecionado; sem seleção de domínio, giram o conjunto. A escolha da ordem reorganiza os elétrons livres em grupos de 1, 2 ou 3 para a ligação. Pares não ligantes aparecem em roxo; os domínios livres podem ser reorientados sem desfazer conexões existentes neste modelo 2D. Testes de orientação: `node check-domains.cjs`.
 
 O seletor da ordem fica acima da bancada. Desafios com uma única ordem de ligação iniciam nessa ordem (O₂ e CO₂: dupla; N₂: tripla). Desafios com ordens mistas começam em simples. É possível substituir a ordem de uma ligação existente selecionando outra ordem, alinhando e aproximando novamente. Guias de proximidade indicam se os domínios estão alinhados.
 
@@ -22,3 +22,5 @@ Abertura com cientista maior e glow azul, esferas aqua em camadas independentes 
 
 O painel acima da bancada informa ao vivo se falta aproximação ou rotação. O tracejado verde só aparece quando o mesmo critério de união está satisfeito. Scripts e estilos são versionados na URL para evitar reuso de versões antigas. Teste com mouse em Chrome isolado: node browser-probe.cjs (usa Playwright do runtime local); cobre distância, desalinhamento, alinhamento aproximado, tracejado durante arraste, união ao soltar e validação do O₂.
 
+
+Movimento independente: cada domínio mantém um deslocamento angular próprio, sem alterar a rotação dos outros. O encaixe da ligação ajusta apenas os dois domínios envolvidos. O teste de navegador monta H–C≡N preservando C–H e verifica arraste individual e Q/E.

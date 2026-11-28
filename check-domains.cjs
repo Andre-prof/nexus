@@ -1,6 +1,6 @@
 const assert=require('node:assert/strict');
 const {ELEMENTS,CHALLENGES}=require('./dist/chemistry.js');
-const {electronDomains,alignedDomains,angleDistance,initialBondOrder,covalentBondState}=require('./dist/domains.js');
+const {electronDomains,setDomainAngle,alignedDomains,angleDistance,initialBondOrder,covalentBondState}=require('./dist/domains.js');
 const a={id:1,x:100,y:100,rotation:0},b={id:2,x:210,y:100,rotation:Math.PI};
 assert(alignedDomains(a,b,ELEMENTS.H,ELEMENTS.H,[],1));
 assert(!alignedDomains({...a,rotation:Math.PI/2},b,ELEMENTS.H,ELEMENTS.H,[],1));
@@ -26,6 +26,13 @@ assert(!covalentBondState(a,b,ELEMENTS.H,ELEMENTS.H,oldSingle,2).ok);
 assert(!covalentBondState(a,{...b,x:400},ELEMENTS.O,ELEMENTS.O,[],2).ok);
 assert(covalentBondState({...a,rotation:34*Math.PI/180},{...b,rotation:146*Math.PI/180},ELEMENTS.O,ELEMENTS.O,[],2).ok,'alinhamento aproximado recebe encaixe');
 assert(!covalentBondState({...a,rotation:45*Math.PI/180},b,ELEMENTS.O,ELEMENTS.O,[],2).ok,'fora da tolerância continua recusado');
+const carbon={id:10,x:100,y:100,rotation:-Math.PI/2};
+const before=electronDomains(carbon,ELEMENTS.C,[],1);setDomainAngle(carbon,before[0],Math.PI/6);
+const after=electronDomains(carbon,ELEMENTS.C,[],1);assert(angleDistance(after[0].angle,Math.PI/6)<1e-9);assert.equal(carbon.rotation,-Math.PI/2);
+for(let i=1;i<before.length;i++)assert.equal(after[i].angle,before[i].angle,'outros domínios preservados');
+const hcnBonds=[{a:10,b:11,order:1}],nitrogen={id:12,x:210,y:100,rotation:-Math.PI/2};
+const cTriple=electronDomains(carbon,ELEMENTS.C,hcnBonds,3).find(d=>d.bonding),nTriple=electronDomains(nitrogen,ELEMENTS.N,hcnBonds,3).find(d=>d.bonding);
+setDomainAngle(carbon,cTriple,0);setDomainAngle(nitrogen,nTriple,Math.PI);assert(covalentBondState(carbon,nitrogen,ELEMENTS.C,ELEMENTS.N,hcnBonds,3).ok);assert.equal(hcnBonds[0].order,1,'ligação C−H preservada');
 // Every connection in every target must remain possible after previous bonds,
 // with a rotation chosen to orient an available domain toward the new partner.
 let connections=0;

@@ -35,3 +35,4 @@ button,.tabs button,#difficulty,.tools select{border-radius:999px}
 .bond-order-control{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 17px;color:#bde0e8;font-size:15px}.bond-order-control select{font:inherit;padding:10px 16px;background:#12313d;border:1px solid #65b6b0;border-radius:999px;color:#b7f6df}
 .bond-feedback{padding:12px 17px;margin:0 0 14px;border-radius:18px;border:1px solid #5ad5c44d;background:#102e38;color:#bcf1df;font-size:14px;line-height:1.5;min-height:46px}
 .flying-electron{filter:drop-shadow(0 0 5px #fff0a5)}button:disabled{opacity:.5;cursor:wait}.electron-arc{pointer-events:none}
+.electron-domain.selected-domain>circle{stroke:#ffe1a0;stroke-width:2}.electron-domain.selected-domain>circle:not(:first-child){fill:#ffe9af}

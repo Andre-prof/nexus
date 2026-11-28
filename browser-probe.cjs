@@ -64,5 +64,18 @@ const assert=require('node:assert/strict');
   await page.locator('#bank .element').filter({hasText:'Cálcio'}).click();await page.locator('#bank .element').filter({hasText:'Carbonato'}).click();
   states=await ionicStates();assert.deepEqual(states.map(s=>s.charge),[2,-2]);await drag(355,170,330,170);assert(await page.evaluate(()=>ionicTransfer===null&&bonds.length===1),'íons compostos se associam sem transferência extra');
   console.log('IONIC BROWSER CHECKS PASSED: NaCl arc and undo, MgO double transfer, MgCl₂ sequential donors, octets and preformed polyatomic ions.');
+  await page.locator('#cov').click();await page.locator('#difficulty').selectOption('3');await page.locator('.challenge').filter({hasText:'HCN'}).click();
+  await page.locator('#bank .element').filter({hasText:'Carbono'}).click();await page.locator('#bank .element').filter({hasText:'Hidrogênio'}).click();await page.locator('#bank .element').filter({hasText:'Nitrogênio'}).click();
+  const domainAngles=()=>page.evaluate(()=>electronDomains(atoms[0],ELEMENTS.C,bonds,Number(document.getElementById('order').value)).map(d=>d.angle));
+  const oldAngles=await domainAngles();await drag(200,128,236.373,191);const newAngles=await domainAngles();
+  assert(Math.abs(newAngles[0]-oldAngles[0])>1);for(let i=1;i<4;i++)assert.equal(newAngles[i],oldAngles[i],'outros elétrons do carbono não giram');
+  assert.equal(await page.evaluate(()=>atoms[0].rotation),-Math.PI/2);
+  await page.keyboard.press('e');let keyed=await domainAngles();assert(keyed[0]>newAngles[0]);for(let i=1;i<4;i++)assert.equal(keyed[i],newAngles[i]);await page.keyboard.press('q');
+  await drag(355,128,397,170);await drag(355,170,90,170);assert.equal(await page.evaluate(()=>bonds.length),1,'C−H formada');
+  const hPosition=await page.evaluate(()=>({x:atoms[1].x,y:atoms[1].y}));
+  await page.locator('#order').selectOption('3');await drag(200,128,242,170);await drag(510,128,468,170);await drag(510,170,320,170);
+  assert.equal(await page.evaluate(()=>bonds.length),2);assert.equal(await page.evaluate(()=>atoms[0].rotation),-Math.PI/2);assert.deepEqual(await page.evaluate(()=>({x:atoms[1].x,y:atoms[1].y})),hPosition,'hidrogênio permanece no lugar');
+  await page.locator('#check').click();assert.match(await page.locator('#result').innerText(),/Molécula construída/);await page.screenshot({path:'browser-hcn-independent.png',fullPage:true});
+  console.log('HCN BROWSER CHECKS PASSED: independent domain drag, Q/E, other domains preserved, C−H preserved and C≡N formed.');
  }finally{if(browser)await browser.close();server.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});
