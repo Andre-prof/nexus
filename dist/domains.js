@@ -15,29 +15,32 @@ function alignedDomains(a,b,ea,eb,bonds,order=1){
  return electronDomains(a,ea,bonds,order).some(d=>d.bonding&&d.electrons>=order&&angleDistance(d.angle,angle)<=tolerance)&&electronDomains(b,eb,bonds,order).some(d=>d.bonding&&d.electrons>=order&&angleDistance(d.angle,angle+Math.PI)<=tolerance);
 }
 function initialBondOrder(challenge){const orders=new Set((challenge.solution||[]).map(b=>b[2]));return orders.size===1?[...orders][0]:1}
-function covalentBondState(a,b,ea,eb,bonds,order){
- const existing=bonds.find(v=>(v.a===a.id&&v.b===b.id)||(v.a===b.id&&v.b===a.id));
- if(existing?.order===order)return {ok:false,message:'Essa ligação já tem a ordem escolhida.'};
- const baseBonds=existing?bonds.filter(v=>v!==existing):bonds;
- const used=id=>baseBonds.reduce((n,v)=>n+((v.a===id||v.b===id)?v.order:0),0);
- if(used(a.id)+order>ea.max||used(b.id)+order>eb.max)return {ok:false,message:'Essa ordem ultrapassa a capacidade de um dos átomos. Confira o seletor acima da bancada.'};
- if(Math.hypot(a.x-b.x,a.y-b.y)>COVALENT_MERGE_DISTANCE)return {ok:false,message:'Os domínios precisam estar alinhados e os átomos próximos. Mova pelo centro para aproximar.'};
- if(!alignedDomains(a,b,ea,eb,baseBonds,order))return {ok:false,message:'Gire os domínios verdes dos dois átomos para que apontem um para o outro. Depois aproxime para mesclar.'};
- return {ok:true,baseBonds,existing};
-}
-function nearestBondingDomain(a,b,element,bonds,order){
+function covalentBondState(a,b,ea,eb,bonds,order){return covalentContactPlan(a,b,ea,eb,bonds,order)}
+function nearestBondingDomain(a,b,element,bonds,order,minimum=order){
  const angle=Math.atan2(b.y-a.y,b.x-a.x);
- return electronDomains(a,element,bonds,order).filter(d=>d.bonding&&d.electrons>=order).sort((x,y)=>angleDistance(x.angle,angle)-angleDistance(y.angle,angle))[0];
+ return electronDomains(a,element,bonds,order).filter(d=>d.bonding&&d.electrons>=minimum).sort((x,y)=>angleDistance(x.angle,angle)-angleDistance(y.angle,angle))[0];
+}
+function covalentContactPlan(a,b,ea,eb,bonds,grouping=1){
+ const distance=Math.hypot(a.x-b.x,a.y-b.y);
+ if(distance>COVALENT_MERGE_DISTANCE)return {ok:false,message:'Aproxime os átomos movendo pelo centro.'};
+ const angle=Math.atan2(b.y-a.y,b.x-a.x),tolerance=DOMAIN_ALIGNMENT_TOLERANCE;
+ const domainsA=electronDomains(a,ea,bonds,grouping).filter(d=>d.bonding&&angleDistance(d.angle,angle)<=tolerance);
+ const domainsB=electronDomains(b,eb,bonds,grouping).filter(d=>d.bonding&&angleDistance(d.angle,angle+Math.PI)<=tolerance);
+ const total=ds=>ds.reduce((n,d)=>n+d.electrons,0),added=Math.min(total(domainsA),total(domainsB));
+ if(!added)return {ok:false,message:'Alinhe domínios verdes disponíveis nos dois átomos. A ligação usa os elétrons alinhados, independentemente do agrupamento escolhido.'};
+ const existing=bonds.find(v=>(v.a===a.id&&v.b===b.id)||(v.a===b.id&&v.b===a.id)),order=(existing?.order||0)+added;
+ if(order>3)return {ok:false,message:'Este modelo permite até três pares na mesma ligação.'};
+ return {ok:true,domainsA,domainsB,added,order,existing,baseBonds:existing?bonds.filter(v=>v!==existing):bonds};
 }
 function bondFeedback(atoms,bonds,elements,order){
  if(atoms.length<2)return 'Coloque dois átomos na bancada. Depois gire os domínios verdes para voltá-los um ao outro.';
  const pairs=[];
  for(let i=0;i<atoms.length;i++)for(let j=i+1;j<atoms.length;j++){
   const a=atoms[i],b=atoms[j],old=bonds.find(v=>(v.a===a.id&&v.b===b.id)||(v.a===b.id&&v.b===a.id));
-  if(old?.order===order)continue;
-  const base=old?bonds.filter(v=>v!==old):bonds;
-  const da=nearestBondingDomain(a,b,elements[a.el],base,order),db=nearestBondingDomain(b,a,elements[b.el],base,order);
-  if(da&&db)pairs.push({a,b,base,da,db,distance:Math.hypot(a.x-b.x,a.y-b.y),ready:covalentBondState(a,b,elements[a.el],elements[b.el],bonds,order).ok});
+
+  const base=bonds;
+  const da=nearestBondingDomain(a,b,elements[a.el],base,order,1),db=nearestBondingDomain(b,a,elements[b.el],base,order,1);
+  if(da&&db)pairs.push({a,b,base,da,db,distance:Math.hypot(a.x-b.x,a.y-b.y),ready:covalentContactPlan(a,b,elements[a.el],elements[b.el],bonds,order).ok});
  }
  if(!pairs.length)return bonds.length?'Ligação formada. Confira sua montagem no botão Verificar montagem.':'Não há domínios disponíveis para essa ordem. Confira os átomos e a ordem escolhida.';
  pairs.sort((a,b)=>Number(b.ready)-Number(a.ready)||a.distance-b.distance);const p=pairs[0];
@@ -48,4 +51,5 @@ function bondFeedback(atoms,bonds,elements,order){
  const side=Math.abs(p.a.x-p.b.x)>=Math.abs(p.a.y-p.b.y)?(atom.x<((p.a.x+p.b.x)/2)?'da esquerda':'da direita'):(atom.y<((p.a.y+p.b.y)/2)?'de cima':'de baixo');
  return 'A distância está boa. Gire o domínio verde do átomo '+side+' na direção do outro átomo.';
 }
-if(typeof module!=='undefined')module.exports={COVALENT_MERGE_DISTANCE,DOMAIN_ALIGNMENT_TOLERANCE,electronDomains,setDomainAngle,angleDistance,alignedDomains,initialBondOrder,covalentBondState,nearestBondingDomain,bondFeedback};
+if(typeof module!=='undefined')module.exports={COVALENT_MERGE_DISTANCE,DOMAIN_ALIGNMENT_TOLERANCE,electronDomains,setDomainAngle,angleDistance,alignedDomains,initialBondOrder,covalentBondState,covalentContactPlan,nearestBondingDomain,bondFeedback};
+

@@ -23,8 +23,8 @@ function addAtom(el,x,y){if(ionicTransfer)return;if(atoms.length>=16){message('A
 function draw(){$('nextChallenge').hidden=true;$('bondFeedback').hidden=mode!=='cov';if(mode==='cov')$('bondFeedback').textContent=bondFeedback(atoms,bonds,ELEMENTS,Number($('order').value));const scene=$('scene');scene.replaceChildren();if(mode==='cov'){
  for(let i=0;i<atoms.length;i++)for(let j=i+1;j<atoms.length;j++){
   const a=atoms[i],b=atoms[j],distance=Math.hypot(a.x-b.x,a.y-b.y);if(distance>COVALENT_MERGE_DISTANCE)continue;
-  const order=Number($('order').value),existing=bonds.find(v=>(v.a===a.id&&v.b===b.id)||(v.a===b.id&&v.b===a.id));if(existing?.order===order)continue;
-  if(!covalentBondState(a,b,ELEMENTS[a.el],ELEMENTS[b.el],bonds,order).ok)continue;
+  const order=Number($('order').value),existing=bonds.find(v=>(v.a===a.id&&v.b===b.id)||(v.a===b.id&&v.b===a.id));
+  if(!covalentContactPlan(a,b,ELEMENTS[a.el],ELEMENTS[b.el],bonds,order).ok)continue;
   svg('line',{x1:a.x,y1:a.y,x2:b.x,y2:b.y,stroke:'#8af3b9','stroke-width':2,'stroke-dasharray':'4 6','stroke-opacity':.7},scene);
   svg('text',{x:(a.x+b.x)/2,y:Math.min(a.y,b.y)-68,'text-anchor':'middle',fill:'#8af3b9','font-size':12},scene,'Alinhados · solte para ligar');
  }
@@ -40,10 +40,9 @@ function connect(a,b){
  if(!a||!b||a.id===b.id||ionicTransfer)return;
  const ea=ELEMENTS[a.el],eb=ELEMENTS[b.el];let order=Number($('order').value);
  if(mode==='cov'){
-  const plan=covalentBondState(a,b,ea,eb,bonds,order);
+  const plan=covalentContactPlan(a,b,ea,eb,bonds,order);
   if(!plan.ok){message(plan.message);return}
-  const da=nearestBondingDomain(a,b,ea,plan.baseBonds,order),db=nearestBondingDomain(b,a,eb,plan.baseBonds,order);
-  setDomainAngle(a,da,Math.atan2(b.y-a.y,b.x-a.x));setDomainAngle(b,db,Math.atan2(a.y-b.y,a.x-b.x));
+  for(const d of plan.domainsA)setDomainAngle(a,d,Math.atan2(b.y-a.y,b.x-a.x));for(const d of plan.domainsB)setDomainAngle(b,d,Math.atan2(a.y-b.y,a.x-b.x));order=plan.order;
   bonds=plan.baseBonds;
   const angle=Math.atan2(a.y-b.y,a.x-b.x);a.x=b.x+Math.cos(angle)*88;a.y=b.y+Math.sin(angle)*88;
  }else{
@@ -55,7 +54,7 @@ function connect(a,b){
  bonds.push({a:a.id,b:b.id,order});$('result').textContent='';$('nextChallenge').hidden=true;plop(true)
 }
 window.addEventListener('pointermove',ev=>{if(!drag)return;if(drag.bank){drag.moved ||= Math.hypot(ev.clientX-drag.startX,ev.clientY-drag.startY)>8;return}const a=atoms.find(v=>v.id===drag.id),p=point(ev);if(drag.kind==='domain'){setDomainAngle(a,drag.domain,drag.startDomainAngle+Math.atan2(p.y-a.y,p.x-a.x)-drag.startAngle);draw();return}if(drag.kind==='rotate'){a.rotation=drag.baseRotation+Math.atan2(p.y-a.y,p.x-a.x)-drag.startAngle;draw();return}a.x=Math.max(65,Math.min(835,drag.origin.x+p.x-drag.offset.x));a.y=Math.max(65,Math.min(475,drag.origin.y+p.y-drag.offset.y));draw()});
-window.addEventListener('pointerup',ev=>{if(!drag)return;const state=drag;drag=null;if(state.bank){if(state.moved){const r=$('scene').getBoundingClientRect();if(ev.clientX>=r.left&&ev.clientX<=r.right&&ev.clientY>=r.top&&ev.clientY<=r.bottom){const p=point(ev);addAtom(state.bank,Math.max(65,Math.min(835,p.x)),Math.max(65,Math.min(475,p.y)))}const button=ev.target.closest?.('.element');if(button){button.onclick=null;setTimeout(()=>{button.onclick=()=>addAtom(state.bank)},0)}}return}const a=atoms.find(v=>v.id===state.id);const candidates=atoms.filter(v=>v.id!==a.id&&!bonds.some(b=>((b.a===a.id&&b.b===v.id)||(b.a===v.id&&b.b===a.id))&&(mode==='ion'||b.order===Number($('order').value)))).map(v=>({a:v,d:Math.hypot(v.x-a.x,v.y-a.y)})).sort((x,y)=>x.d-y.d);const nearest=mode==='cov'?(candidates.find(v=>covalentBondState(a,v.a,ELEMENTS[a.el],ELEMENTS[v.a.el],bonds,Number($('order').value)).ok)||candidates[0]):(candidates.find(v=>ionicTransferPlan(a,v.a,ELEMENTS,bonds,preformedIonicChallenge(challenge(),ELEMENTS)).ok)||candidates[0]);if(nearest&&nearest.d<=(mode==='cov'?COVALENT_MERGE_DISTANCE:145)){if(mode==='ion'&&nearest.d<100){const dx=a.x-nearest.a.x,dy=a.y-nearest.a.y,d=nearest.d||1;a.x=Math.max(65,Math.min(835,nearest.a.x+(dx||1)/d*110));a.y=Math.max(65,Math.min(475,nearest.a.y+dy/d*110))}connect(a,nearest.a)}draw();if(selected!==null)$('scene').querySelector('[data-id="'+selected+'"]')?.focus({preventScroll:true})});window.addEventListener('pointercancel',()=>{drag=null});
+window.addEventListener('pointerup',ev=>{if(!drag)return;const state=drag;drag=null;if(state.bank){if(state.moved){const r=$('scene').getBoundingClientRect();if(ev.clientX>=r.left&&ev.clientX<=r.right&&ev.clientY>=r.top&&ev.clientY<=r.bottom){const p=point(ev);addAtom(state.bank,Math.max(65,Math.min(835,p.x)),Math.max(65,Math.min(475,p.y)))}const button=ev.target.closest?.('.element');if(button){button.onclick=null;setTimeout(()=>{button.onclick=()=>addAtom(state.bank)},0)}}return}const a=atoms.find(v=>v.id===state.id);const candidates=atoms.filter(v=>v.id!==a.id&&!bonds.some(b=>((b.a===a.id&&b.b===v.id)||(b.a===v.id&&b.b===a.id))&&mode==='ion')).map(v=>({a:v,d:Math.hypot(v.x-a.x,v.y-a.y)})).sort((x,y)=>x.d-y.d);const nearest=mode==='cov'?(candidates.find(v=>covalentContactPlan(a,v.a,ELEMENTS[a.el],ELEMENTS[v.a.el],bonds,Number($('order').value)).ok)||candidates[0]):(candidates.find(v=>ionicTransferPlan(a,v.a,ELEMENTS,bonds,preformedIonicChallenge(challenge(),ELEMENTS)).ok)||candidates[0]);if(nearest&&nearest.d<=(mode==='cov'?COVALENT_MERGE_DISTANCE:145)){if(mode==='ion'&&nearest.d<100){const dx=a.x-nearest.a.x,dy=a.y-nearest.a.y,d=nearest.d||1;a.x=Math.max(65,Math.min(835,nearest.a.x+(dx||1)/d*110));a.y=Math.max(65,Math.min(475,nearest.a.y+dy/d*110))}connect(a,nearest.a)}draw();if(selected!==null)$('scene').querySelector('[data-id="'+selected+'"]')?.focus({preventScroll:true})});window.addEventListener('pointercancel',()=>{drag=null});
 $('cov').onclick=()=>{mode='cov';level=0;reset()};$('ion').onclick=()=>{mode='ion';level=0;reset()};$('reset').onclick=reset;$('clear').onclick=()=>{cancelIonicTransfer();atoms=[];bonds=[];selected=null;$('result').textContent='';draw()};$('undo').onclick=()=>{if(ionicTransfer)return;bonds.pop();$('result').textContent='';draw()};$('check').onclick=()=>{if(ionicTransfer)return;const r=validate(atoms,bonds,challenge(),mode);message(r.message,!r.ok);if(r.ok){plop(true);if(!completed.includes(mode+level))completed.push(mode+level);try{localStorage.setItem('ligacoes-progress-v2',JSON.stringify(completed))}catch{}renderMenu();$('nextChallenge').hidden=false;$('nextChallenge').textContent=level<CHALLENGES[mode].length-1?'Próximo desafio':'Escolher atividade'}};$('sound').onclick=()=>{sound=!sound;$('sound').textContent=sound?'Efeitos: ligados':'Efeitos: desligados';$('sound').setAttribute('aria-pressed',sound);if(sound)plop()};$('help').onclick=()=>$('instructions').showModal();$('closeHelp').onclick=()=>$('instructions').close();reset();
 
 
@@ -63,9 +62,10 @@ $('difficulty').onchange=()=>{level=CHALLENGES[mode].findIndex(c=>c.stage===Numb
 $('nextChallenge').onclick=()=>{if(level<CHALLENGES[mode].length-1){level++;reset();$('challengeTitle').focus()}else $('homeButton').click()};
 
 
-$('order').onchange=()=>{draw();message('Domínios reorganizados. Para mudar uma ligação existente, alinhe os átomos e aproxime novamente; a nova ordem substituirá a anterior.',false)};
+$('order').onchange=()=>{draw();message('Agrupamento atualizado. A ligação usa os elétrons verdes alinhados; você pode acrescentar pares a uma ligação existente.',false)};
 
 
 
 
 initNexusMusic();
+
