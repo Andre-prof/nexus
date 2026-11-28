@@ -13,18 +13,16 @@ const assert=require('node:assert/strict');
   assert.equal(await page.locator('.brand-name').innerText(),'NEXUS');assert.equal(await page.locator('.brand small').innerText(),'Laboratório de ligações');
   await page.screenshot({path:'browser-nexus-home.png',fullPage:true});
   await page.setViewportSize({width:390,height:844});assert(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth),'sem transbordamento no celular');await page.screenshot({path:'browser-nexus-mobile.png',fullPage:true});await page.setViewportSize({width:1440,height:1000});
-  await page.locator('#music').click();await page.waitForFunction(()=>nexusMusic.timer!==null&&nexusMusic.ctx.state==='running');
-  assert.equal(await page.evaluate(()=>nexusMusic.filter.frequency.value),550);assert.equal(await page.evaluate(()=>nexusMusic.volume),22);
-  await page.waitForFunction(()=>{const buffer=new Float32Array(nexusMusic.analyser.fftSize);nexusMusic.analyser.getFloatTimeDomainData(buffer);return Math.sqrt(buffer.reduce((n,x)=>n+x*x,0)/buffer.length)>.003});
-  console.log('AUDIO SIGNAL VERIFIED: nonzero output RMS above .003 at default volume, context running, low-pass 550 Hz.');
-  const timerBefore=await page.evaluate(()=>nexusMusic.timer);await page.evaluate(()=>startNexusMusic());assert.equal(await page.evaluate(()=>nexusMusic.timer),timerBefore,'não duplica a trilha');
-  await page.locator('#sound').click();assert(await page.evaluate(()=>!sound&&nexusMusic.timer!==null),'efeitos independentes da música');await page.locator('#sound').click();
-  await page.locator('#musicVolume').fill('12');assert.equal(await page.evaluate(()=>nexusMusic.volume),12);
-  await page.locator('#music').click();assert(await page.evaluate(()=>nexusMusic.timer===null&&nexusMusic.voices.size===0),'pausa interrompe todas as notas');
-  if(process.argv.includes('--music-only')){console.log('MUSIC CHECKS PASSED: measured output, volume, pause, single scheduler and independent effects.');return}
+  await page.locator('#music').click();await page.waitForFunction(()=>nexusMusic.playing&&nexusMusic.audio.currentTime>.1);
+  assert.equal(await page.evaluate(()=>nexusMusic.volume),22);assert(await page.evaluate(()=>nexusMusic.audio.loop&&nexusMusic.audio.playbackRate===1));
+  await page.evaluate(()=>{window.musicRef=nexusMusic.audio});await page.evaluate(()=>startNexusMusic());assert(await page.evaluate(()=>window.musicRef===nexusMusic.audio),'reutiliza a mesma reprodução');
+  await page.locator('#sound').click();assert(await page.evaluate(()=>!sound&&nexusMusic.playing));await page.locator('#sound').click();
+  await page.locator('#musicVolume').fill('12');assert.equal(await page.evaluate(()=>nexusMusic.audio.volume),.12);
+  await page.locator('#music').click();assert(await page.evaluate(()=>!nexusMusic.playing));
+  if(process.argv.includes('--music-only')){console.log('MP3 MUSIC CHECKS PASSED: playback, loop, volume, pause and independent effects.');return}
   await page.locator('#startCovalent').click();await page.locator('.challenge').filter({hasText:'O₂'}).click();
-  assert(await page.evaluate(()=>nexusMusic.timer===null),'respeita a música desligada ao entrar no jogo');
-  await page.locator('#music').click();await page.waitForFunction(()=>nexusMusic.timer!==null);await page.locator('#music').click();
+  assert(await page.evaluate(()=>!nexusMusic.playing),'respeita a música desligada ao entrar no jogo');
+  await page.locator('#music').click();await page.waitForFunction(()=>nexusMusic.playing);await page.locator('#music').click();
   await page.locator('#bank .element').filter({hasText:'Oxigênio'}).click({clickCount:2,delay:100});
   async function screen(x,y){return page.locator('#scene').evaluate((s,p)=>{const q=s.createSVGPoint();q.x=p.x;q.y=p.y;const t=q.matrixTransform(s.getScreenCTM());return {x:t.x,y:t.y}},{x,y})}
   async function drag(x,y,xx,yy){const a=await screen(x,y),b=await screen(xx,yy);await page.mouse.move(a.x,a.y);await page.mouse.down();await page.mouse.move(b.x,b.y,{steps:20});await page.mouse.up()}
@@ -87,3 +85,4 @@ const assert=require('node:assert/strict');
   console.log('MIXED BOND BROWSER CHECK PASSED: C–H and C≡N with grouping set to 3 throughout.');
  }finally{if(browser)await browser.close();server.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});
+

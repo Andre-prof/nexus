@@ -1,5 +1,7 @@
 # NEXUS — Laboratório de ligações
 
+Trilha atual: MP3 fornecido pelo usuário, reproduzido sem alteração em loop. Arquivo: dist/assets/nexus-music-user.mp3. Volume inicial 22%, separado dos efeitos. Teste: node test-user-music.cjs. As descrições de síntese abaixo registram versões anteriores.
+
 Protótipo independente em português. Abra `dist/index.html` em um navegador. Funciona sem servidor ou dependências externas, com progresso salvo no navegador quando disponível.
 
 13 elementos e 6 íons compostos; 16 desafios covalentes e 17 iônicos. Cada atividade tem quatro níveis selecionáveis e avanço para o próximo desafio após validação. O estoque mostra as espécies usadas no nível escolhido. Arraste partículas para conectar; os controles também permitem selecionar e conectar pelo teclado. Efeitos “plop” sintetizados com Web Audio e trilha original de baixo eletrônico com controles independentes.
@@ -30,3 +32,4 @@ Correção do HCN: C–H e C≡N podem ser formadas sem alternar o agrupamento g
 Revisão pela referência local: ver music-reference-notes.md. Prévia atual: output/nexus-baixo-riff-preview.wav.
 
 Estrutura musical atual: nota-base repetida por vários compassos, variação curta e retorno à base; mantém 6/8 e 112 BPM. Prévia: output/nexus-baixo-base-variacoes-preview.wav.
+
