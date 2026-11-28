@@ -721,5 +721,36 @@ const CHALLENGES={
 };
 function bondTotal(id,bonds){return bonds.reduce((n,b)=>n+((b.a===id||b.b===id)?b.order:0),0)}
 function connected(atoms,bonds){if(!atoms.length)return false;const seen=new Set([atoms[0].id]);let change=true;while(change){change=false;for(const b of bonds){if(seen.has(b.a)&&!seen.has(b.b)){seen.add(b.b);change=true}if(seen.has(b.b)&&!seen.has(b.a)){seen.add(b.a);change=true}}}return seen.size===atoms.length}
-function validate(atoms,bonds,challenge,mode){const counts={};for(const a of atoms)counts[a.el]=(counts[a.el]||0)+1;if(Object.keys(counts).length!==Object.keys(challenge.atoms).length||Object.entries(challenge.atoms).some(([s,n])=>counts[s]!==n))return {ok:false,message:'Confira os elementos e suas quantidades. O desafio pede '+Object.entries(challenge.atoms).map(([s,n])=>n+' '+s).join(', ')+'.'};if(!connected(atoms,bonds))return {ok:false,message:'Ainda há partículas separadas. Aproxime os átomos ou íons para conectar a montagem.'};if(mode==='cov'){for(const a of atoms){const e=ELEMENTS[a.el],n=bondTotal(a.id,bonds);if(n!==e.max)return {ok:false,message:`O ${e.name.toLowerCase()} ainda precisa de ${e.max} unidade(s) de ligação neste desafio; sua montagem tem ${n}. Uma dupla conta como duas.`}}}else{const charge=atoms.reduce((n,a)=>n+ELEMENTS[a.el].q,0);if(charge!==0)return {ok:false,message:`A carga total é ${charge>0?'+':''}${charge}. Combine íons até chegar a zero.`};for(const a of atoms)if(bondTotal(a.id,bonds)!==Math.abs(ELEMENTS[a.el].q))return {ok:false,message:'Ainda há unidades de carga sem pareamento. Conecte os íons de cargas opostas.'}}return {ok:true,message:mode==='cov'?'Molécula construída! Os pares compartilhados completam o dueto do H e o octeto dos demais átomos deste desafio.':'Cargas equilibradas! Você encontrou a proporção de íons do composto. No sólido, essa proporção se repete em um retículo cristalino.'}}
+function validate(atoms,bonds,challenge,mode){
+ const counts={};for(const a of atoms)counts[a.el]=(counts[a.el]||0)+1;
+ const label=s=>ELEMENTS[s]?.symbol||s;
+ const changes=[];
+ for(const [s,n]of Object.entries(challenge.atoms)){
+  const actual=counts[s]||0;
+  if(actual<n)changes.push(`Adicione ${n-actual} ${label(s)}: a fórmula pede ${n} e há ${actual} na bancada.`);
+  if(actual>n)changes.push(`Remova ${actual-n} ${label(s)}: a fórmula pede ${n} e há ${actual} na bancada.`);
+ }
+ for(const s of Object.keys(counts))if(!(s in challenge.atoms))changes.push(`Remova ${label(s)}: essa espécie não participa de ${challenge.formula}.`);
+ if(changes.length)return {ok:false,message:'Confira a composição. '+changes.join(' ')};
+ if(!connected(atoms,bonds)){
+  const isolated=atoms.filter(a=>!bonds.some(b=>b.a===a.id||b.b===a.id));
+  const detail=isolated.length?` Há ${isolated.length} partícula(s) sem conexão.`:' Existem grupos separados na bancada.';
+  return {ok:false,message:'A composição está correta, mas a montagem ainda não está conectada.'+detail+(mode==='cov'?' Aproxime e alinhe os domínios verdes disponíveis para formar as ligações.':' Aproxime participantes com sinais opostos para completar as associações.')};
+ }
+ if(mode==='cov'){
+  const missing=[];
+  for(const a of atoms){const e=ELEMENTS[a.el],n=bondTotal(a.id,bonds);
+   if(n<e.max)missing.push(`${label(a.el)} tem ${n} de ${e.max} pares compartilhados necessários neste modelo; falta(m) ${e.max-n}.`);
+   if(n>e.max)missing.push(`${label(a.el)} tem ${n} pares compartilhados, acima dos ${e.max} previstos neste modelo. Desfaça uma ligação e reorganize.`);
+  }
+  if(missing.length)return {ok:false,message:missing.join(' ')+' Uma ligação simples conta um par; dupla, dois; tripla, três.'};
+ }else{
+  const charge=atoms.reduce((n,a)=>n+ELEMENTS[a.el].q,0);
+  if(charge!==0)return {ok:false,message:`A carga total é ${charge>0?'+':''}${charge}. As cargas positivas e negativas precisam somar zero; reveja a proporção de íons.`};
+  for(const a of atoms){const used=bondTotal(a.id,bonds),needed=Math.abs(ELEMENTS[a.el].q);
+   if(used!==needed)return {ok:false,message:used<needed?`${label(a.el)} ainda tem ${needed-used} unidade(s) de carga sem pareamento. Aproxime um participante de sinal oposto com capacidade disponível. A carga do íon permanece; a associação equilibra o conjunto.`:`${label(a.el)} tem associações em excesso. Desfaça a última associação e redistribua as unidades de carga.`};
+  }
+ }
+ return {ok:true,message:mode==='cov'?'Molécula construída! Os pares compartilhados completam o dueto do H e o octeto dos demais átomos deste desafio. Compare sua montagem com o desenho organizado abaixo.':'Cargas equilibradas! Você encontrou a proporção de íons do composto. No sólido, essa proporção se repete em um retículo cristalino. Veja a proporção organizada abaixo.'};
+}
 if(typeof module!=='undefined')module.exports={ELEMENTS,STAGES,CHALLENGES,bondTotal,connected,validate};

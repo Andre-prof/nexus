@@ -28,6 +28,8 @@ jobs:
           node check-contact.cjs
           node check-ionic.cjs
           node check-oxygen-flow.cjs
+          node check-experience.cjs
+          node check-acids.cjs
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
