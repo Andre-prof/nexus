@@ -9,7 +9,19 @@ const assert=require('node:assert/strict');
   browser=await chromium.launch({executablePath:'C:/Program Files/Google/Chrome/Application/chrome.exe',headless:true,args:['--disable-gpu']});
   const page=await browser.newPage({viewport:{width:1440,height:1000}});page.on('pageerror',e=>console.log('PAGE ERROR: '+e.message));
   await page.goto('http://127.0.0.1:'+server.address().port);
+  assert.equal(await page.title(),'NEXUS | Laboratório de ligações');
+  assert.equal(await page.locator('.brand-name').innerText(),'NEXUS');assert.equal(await page.locator('.brand small').innerText(),'Laboratório de ligações');
+  await page.screenshot({path:'browser-nexus-home.png',fullPage:true});
+  await page.setViewportSize({width:390,height:844});assert(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth),'sem transbordamento no celular');await page.screenshot({path:'browser-nexus-mobile.png',fullPage:true});await page.setViewportSize({width:1440,height:1000});
+  await page.locator('#music').click();await page.waitForFunction(()=>nexusMusic.timer!==null&&nexusMusic.ctx.state==='running');
+  assert.equal(await page.evaluate(()=>nexusMusic.filter.frequency.value),420);assert.equal(await page.evaluate(()=>nexusMusic.volume),22);
+  const timerBefore=await page.evaluate(()=>nexusMusic.timer);await page.evaluate(()=>startNexusMusic());assert.equal(await page.evaluate(()=>nexusMusic.timer),timerBefore,'não duplica a trilha');
+  await page.locator('#sound').click();assert(await page.evaluate(()=>!sound&&nexusMusic.timer!==null),'efeitos independentes da música');await page.locator('#sound').click();
+  await page.locator('#musicVolume').fill('12');assert.equal(await page.evaluate(()=>nexusMusic.volume),12);
+  await page.locator('#music').click();assert(await page.evaluate(()=>nexusMusic.timer===null&&nexusMusic.voices.size===0),'pausa interrompe todas as notas');
   await page.locator('#startCovalent').click();await page.locator('.challenge').filter({hasText:'O₂'}).click();
+  assert(await page.evaluate(()=>nexusMusic.timer===null),'respeita a música desligada ao entrar no jogo');
+  await page.locator('#music').click();await page.waitForFunction(()=>nexusMusic.timer!==null);await page.locator('#music').click();
   await page.locator('#bank .element').filter({hasText:'Oxigênio'}).click({clickCount:2,delay:100});
   async function screen(x,y){return page.locator('#scene').evaluate((s,p)=>{const q=s.createSVGPoint();q.x=p.x;q.y=p.y;const t=q.matrixTransform(s.getScreenCTM());return {x:t.x,y:t.y}},{x,y})}
   async function drag(x,y,xx,yy){const a=await screen(x,y),b=await screen(xx,yy);await page.mouse.move(a.x,a.y);await page.mouse.down();await page.mouse.move(b.x,b.y,{steps:20});await page.mouse.up()}

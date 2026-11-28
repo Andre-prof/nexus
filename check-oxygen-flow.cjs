@@ -6,10 +6,10 @@ class Element{
  replaceChildren(){this.children=[]}append(...nodes){this.children.push(...nodes)}appendChild(n){this.children.push(n)}setAttribute(k,v){this.attrs[k]=String(v)}focus(){}
 }
 const nodes=new Map(),handlers={};const context=vm.createContext({
- document:{getElementById(id){if(!nodes.has(id))nodes.set(id,new Element());return nodes.get(id)},createElement(){return new Element()},createElementNS(){return new Element()}},
+ document:{getElementById(id){if(!nodes.has(id))nodes.set(id,new Element());return nodes.get(id)},createElement(){return new Element()},createElementNS(){return new Element()},addEventListener(){}},
  window:{addEventListener(name,callback){handlers[name]=callback}},localStorage:{getItem(){return null},setItem(){}},setTimeout,console
 });
-for(const file of ['chemistry.js','domains.js','ionic.js','app.js'])vm.runInContext(fs.readFileSync('dist/'+file,'utf8'),context);
+for(const file of ['chemistry.js','domains.js','ionic.js','music.js','app.js'])vm.runInContext(fs.readFileSync('dist/'+file,'utf8'),context);
 const run=code=>vm.runInContext(code,context);
 run("sound=false;mode='cov';level=CHALLENGES.cov.findIndex(c=>c.formula==='O₂');reset()");
 assert.equal(nodes.get('order').value,'2','O₂ inicia em ligação dupla');
