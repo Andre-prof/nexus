@@ -3,24 +3,14 @@ const NEXUS_BASS_BPM=112;
 const NEXUS_BASS_METER='6/8';
 const NEXUS_SUBDIVISIONS_PER_PULSE=6;
 const NEXUS_LOOP_PULSES=32;
-const NEXUS_BASS_PATTERN=[
- [0,33,.64,.96],[2/3,33,.13,.28],[1,40,.35,.72],
- [2,37,.45,.84],[2+1/3,35,.13,.28],[3,33,.52,.76],
- [4,40,.5,.9],[4+2/3,40,.12,.27],[5,42,.33,.74,40],
- [6,37,.43,.84],[6+1/3,37,.12,.26],[7,35,.42,.73],
- [8,33,.62,.96],[8+2/3,33,.13,.29],[9,37,.4,.74],
- [10,42,.45,.87],[10+2/3,40,.13,.3],[11,35,.5,.73],
- [12,38,.5,.87],[12+1/3,38,.12,.26],[13,37,.36,.72],
- [14,40,.5,.88],[14+2/3,37,.13,.3],[15,33,.56,.78,35],
- [16,33,.6,.96],[16+2/3,33,.12,.27],[17,40,.4,.73],
- [18,37,.45,.85],[18+1/3,35,.13,.3],[19,40,.42,.75],
- [20,42,.5,.89],[20+2/3,40,.12,.28],[21,37,.4,.73],
- [22,35,.44,.83],[22+1/3,35,.13,.27],[23,33,.52,.76],
- [24,38,.54,.86],[24+2/3,38,.13,.3],[25,40,.4,.74],
- [26,37,.45,.84],[26+1/3,35,.13,.27],[27,42,.4,.76,40],
- [28,40,.54,.89],[28+2/3,37,.12,.28],[29,35,.4,.73],
- [30,37,.45,.86],[30+1/3,35,.12,.27],[31,33,.64,.78]
-];
+// Nota pedal por blocos; respostas curtas entre retornos à base.
+// A tablatura orientou a estrutura de repetição; a melodia é original.
+const NEXUS_BASS_STRUCTURE=Array.from({length:16},(_,bar)=>{
+ const variations={4:[37,37,37,40,40,37],5:[35,35,33,33,33,33],10:[38,38,37,37,35,35],11:[40,40,37,37,35,33],15:[35,35,37,37,33,33]};
+ if(variations[bar])return variations[bar];
+ return [33,33,33,33,33,[3,9,14].includes(bar)?null:33];
+});
+const NEXUS_BASS_PATTERN=NEXUS_BASS_STRUCTURE.flatMap((notes,bar)=>notes.flatMap((midi,i)=>midi===null?[]:[[bar*2+i/3,midi,i===0||i===3?.22:.16,[.9,.52,.58,.78,.5,.58][i],bar===11&&i===0?38:null]]));
 const NEXUS_STRING_CACHE=new Map();
 function nexusPluckedString(ctx,midi){
  const key=ctx.sampleRate+':'+midi;if(NEXUS_STRING_CACHE.has(key))return NEXUS_STRING_CACHE.get(key);
@@ -63,3 +53,4 @@ let nexusMusic=null;
 function syncMusicControls(){if(!nexusMusic)return;const playing=nexusMusic.timer!==null;$('music').textContent=playing?'Música: ligada':nexusMusic.unlocked?'Música: desligada':'Música: tocar';$('music').setAttribute('aria-pressed',String(playing));$('musicVolume').value=String(nexusMusic.volume)}
 async function startNexusMusic(){try{await nexusMusic?.start();syncMusicControls()}catch{$('music').textContent='Música: tocar'}}
 function initNexusMusic(){nexusMusic=new NexusBassMusic();$('music').onclick=async()=>{try{await nexusMusic.toggle()}catch{}syncMusicControls()};$('musicVolume').oninput=()=>{nexusMusic.setVolume($('musicVolume').value)};document.addEventListener('visibilitychange',()=>{if(document.hidden){nexusMusic.pause();syncMusicControls()}else if(nexusMusic.enabled&&nexusMusic.unlocked)startNexusMusic()});window.addEventListener('pagehide',()=>nexusMusic.pause());syncMusicControls()}
+

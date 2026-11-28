@@ -11,3 +11,4 @@ Não há gravação ou sample do filme no jogo. O arquivo de referência permane
 Prévia revisada: `output/nexus-baixo-6-8-preview.wav`, gerada por `node audio-preview.cjs output/nexus-baixo-6-8-preview.wav`. Verificação da reprodução e controles: `node browser-probe.cjs --music-only`.
 
 Revisão métrica: acentos em dois grupos de três, grade de seis subdivisões por pulso e motivo melódico reescrito com saltos de quinta e descidas, evitando o desenho anterior de notas repetidas seguido de terça menor ascendente. O andamento sobe de 104 para 112 BPM; a métrica passa de 4/4 para 6/8.
+Revisão pela tablatura enviada em PDF: a estrutura passou a usar blocos de nota pedal repetida, resposta curta e retorno à base. Os quatro primeiros compassos permanecem na mesma altura, com uma pequena respiração ao final; os compassos seguintes trazem variações breves, também com notas repetidas. O loop conserva 6/8 e 112 BPM. Prévia atual: output/nexus-baixo-base-variacoes-preview.wav.

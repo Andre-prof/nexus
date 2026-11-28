@@ -29,3 +29,4 @@ Correção do HCN: C–H e C≡N podem ser formadas sem alternar o agrupamento g
 
 Revisão pela referência local: ver music-reference-notes.md. Prévia atual: output/nexus-baixo-riff-preview.wav.
 
+Estrutura musical atual: nota-base repetida por vários compassos, variação curta e retorno à base; mantém 6/8 e 112 BPM. Prévia: output/nexus-baixo-base-variacoes-preview.wav.
