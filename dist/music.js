@@ -1,14 +1,25 @@
-/* NEXUS: riff original de baixo, 104 BPM. Corda dedilhada sintetizada, sem samples. */
-const NEXUS_BASS_BPM=104;
+/* NEXUS: baixo original em 6/8, 112 BPM por semínima pontuada (dois pulsos por compasso). */
+const NEXUS_BASS_BPM=112;
+const NEXUS_BASS_METER='6/8';
+const NEXUS_SUBDIVISIONS_PER_PULSE=6;
+const NEXUS_LOOP_PULSES=32;
 const NEXUS_BASS_PATTERN=[
- [0,35,.26,1],[.75,35,.13,.48],[1.5,38,.28,.84],[2.25,40,.23,.78],[3.25,35,.34,.94,38],
- [4,35,.4,.95],[5.25,35,.12,.35],[5.75,33,.2,.7],[6.5,35,.3,.9],[7.25,42,.2,.64],
- [8,35,.28,1],[8.75,35,.14,.45],[9.5,40,.35,.86,38],[10.5,38,.23,.8],[11.25,35,.28,.94],
- [12,33,.45,.88],[13.25,35,.15,.6],[14,38,.27,.78],[15,35,.46,.96,38],
- [16,35,.27,1],[16.75,35,.13,.45],[17.5,38,.22,.8],[18.25,42,.28,.85],[19.25,40,.28,.8],
- [20,35,.32,.94,40],[21.25,35,.13,.4],[22,33,.23,.7],[22.75,35,.28,.9],[23.5,38,.15,.55],
- [24,40,.36,.86],[25.25,38,.24,.78],[26,35,.32,.95],[27,33,.28,.8],
- [28,35,.34,1],[29,35,.12,.35],[29.75,38,.24,.75],[30.5,33,.2,.65],[31.25,35,.28,.9,38]
+ [0,33,.64,.96],[2/3,33,.13,.28],[1,40,.35,.72],
+ [2,37,.45,.84],[2+1/3,35,.13,.28],[3,33,.52,.76],
+ [4,40,.5,.9],[4+2/3,40,.12,.27],[5,42,.33,.74,40],
+ [6,37,.43,.84],[6+1/3,37,.12,.26],[7,35,.42,.73],
+ [8,33,.62,.96],[8+2/3,33,.13,.29],[9,37,.4,.74],
+ [10,42,.45,.87],[10+2/3,40,.13,.3],[11,35,.5,.73],
+ [12,38,.5,.87],[12+1/3,38,.12,.26],[13,37,.36,.72],
+ [14,40,.5,.88],[14+2/3,37,.13,.3],[15,33,.56,.78,35],
+ [16,33,.6,.96],[16+2/3,33,.12,.27],[17,40,.4,.73],
+ [18,37,.45,.85],[18+1/3,35,.13,.3],[19,40,.42,.75],
+ [20,42,.5,.89],[20+2/3,40,.12,.28],[21,37,.4,.73],
+ [22,35,.44,.83],[22+1/3,35,.13,.27],[23,33,.52,.76],
+ [24,38,.54,.86],[24+2/3,38,.13,.3],[25,40,.4,.74],
+ [26,37,.45,.84],[26+1/3,35,.13,.27],[27,42,.4,.76,40],
+ [28,40,.54,.89],[28+2/3,37,.12,.28],[29,35,.4,.73],
+ [30,37,.45,.86],[30+1/3,35,.12,.27],[31,33,.64,.78]
 ];
 const NEXUS_STRING_CACHE=new Map();
 function nexusPluckedString(ctx,midi){
@@ -41,7 +52,7 @@ class NexusBassMusic{
   await this.ctx.resume();if(!this.enabled)return false;if(this.ctx.state!=='running')throw Error('Áudio ainda não foi liberado');this.unlocked=true;
   if(this.timer!==null)return true;
   this.next=this.ctx.currentTime+.08;this.step=0;const beat=60/NEXUS_BASS_BPM;
-  const tick=()=>{while(this.next<this.ctx.currentTime+.22){const index=this.step%128,position=index/4;for(const [p,n,d,v,slide]of NEXUS_BASS_PATTERN)if(Math.abs(position-p)<.001)nexusBassNote(this.ctx,this.filter,n,this.next,d*beat,this.voices,v,slide??null);this.next+=beat/4;this.step++}};
+  const tick=()=>{while(this.next<this.ctx.currentTime+.22){const index=this.step%(NEXUS_LOOP_PULSES*NEXUS_SUBDIVISIONS_PER_PULSE),position=index/NEXUS_SUBDIVISIONS_PER_PULSE;for(const [p,n,d,v,slide]of NEXUS_BASS_PATTERN)if(Math.abs(position-p)<.001)nexusBassNote(this.ctx,this.filter,n,this.next,d*beat,this.voices,v,slide??null);this.next+=beat/NEXUS_SUBDIVISIONS_PER_PULSE;this.step++}};
   tick();this.timer=setInterval(tick,65);return true;
  }
  pause(){if(this.timer!==null)clearInterval(this.timer);this.timer=null;for(const osc of this.voices)try{osc.stop()}catch{}this.voices.clear()}

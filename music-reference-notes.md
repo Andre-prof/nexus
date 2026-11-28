@@ -6,6 +6,8 @@ Análise por FFT do arquivo local: a maior parte da energia de vários trechos s
 
 Decisão de composição: riff original, registro grave em torno de B1 e notas próximas, com silêncio entre frases, notas curtas, ghost notes, variação de intensidade e pequenos slides. O timbre anterior de osciladores contínuos foi substituído por corda dedilhada sintetizada por linha de atraso com amortecimento, saturação suave e filtro que fecha após o ataque. A filtragem final de 550 Hz mantém o grave sem pratos ou linhas agudas. A marcação regular de bumbo foi retirada.
 
-Não há gravação ou sample do filme no jogo. O arquivo de referência permanece fora da distribuição. A composição original usa oito compassos a 104 BPM e o volume inicial continua em 22%, com controles independentes para música e efeitos.
+Não há gravação ou sample do filme no jogo. O arquivo de referência permanece fora da distribuição. A composição original usa dezesseis compassos em 6/8 a 112 BPM (semínima pontuada) e o volume inicial continua em 22%, com controles independentes para música e efeitos.
 
-Prévia revisada: `output/nexus-baixo-riff-preview.wav`, gerada por `node audio-preview.cjs output/nexus-baixo-riff-preview.wav`. Verificação da reprodução e controles: `node browser-probe.cjs --music-only`.
+Prévia revisada: `output/nexus-baixo-6-8-preview.wav`, gerada por `node audio-preview.cjs output/nexus-baixo-6-8-preview.wav`. Verificação da reprodução e controles: `node browser-probe.cjs --music-only`.
+
+Revisão métrica: acentos em dois grupos de três, grade de seis subdivisões por pulso e motivo melódico reescrito com saltos de quinta e descidas, evitando o desenho anterior de notas repetidas seguido de terça menor ascendente. O andamento sobe de 104 para 112 BPM; a métrica passa de 4/4 para 6/8.
