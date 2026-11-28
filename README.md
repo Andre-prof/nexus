@@ -1,37 +1,101 @@
 # NEXUS — Laboratório de ligações
 
-Trilha atual: versão filtrada do áudio do usuário para reduzir a textura e destacar o baixo rítmico. Arquivo ativo: dist/assets/nexus-music-loop-smooth.wav, derivado do corte mais recente do usuário com a emenda suavizada em 12 ms. Original preservado em dist/assets/nexus-music-user.mp3. Volume inicial 22%, separado dos efeitos. Teste: node test-user-music.cjs. As descrições de síntese abaixo registram versões anteriores.
+**Um jogo educativo em português para explorar como os átomos compartilham elétrons, formam íons e se combinam em compostos.**
 
-Protótipo independente em português. Abra `dist/index.html` em um navegador. Funciona sem servidor ou dependências externas, com progresso salvo no navegador quando disponível.
+[Jogar no navegador](https://andre-prof.github.io/nexus/) · [Documento de projeto e avaliação](docs/NEXUS_Documento_de_Projeto.pdf)
 
-13 elementos e 6 íons compostos; 16 desafios covalentes e 17 iônicos. Cada atividade tem quatro níveis selecionáveis e avanço para o próximo desafio após validação. O estoque mostra as espécies usadas no nível escolhido. Arraste partículas para conectar; os controles também permitem selecionar e conectar pelo teclado. Efeitos “plop” sintetizados com Web Audio e trilha original de baixo eletrônico com controles independentes.
+![Abertura do NEXUS com cientista em neon azul e seleção das atividades](docs/images/nexus-abertura.png)
 
-Identidade NEXUS na paleta azul original, com realces ciano, com subtítulo Laboratório de ligações. A trilha original está em `dist/music.js`: riff de dezesseis compassos em 6/8, a 112 BPM por semínima pontuada, corda dedilhada sintetizada, ghost notes e slides curtos, filtro passa-baixas de 550 Hz e compressor. Volume inicial de 22%; inicia por gesto no botão Música ou ao escolher uma atividade. Não usa música, gravação ou melodia do vídeo de referência. Pausa ao ocultar a página, respeita desligamento manual e evita duplicar o agendador. O teste de navegador verifica início, pausa, volume, filtro, ausência de trilhas sobrepostas e independência dos efeitos. O visual está em `dist/nexus.css`.
+## Para que serve
 
-Covalentes: dois átomos iguais; dois diferentes; mais de dois átomos; três elementos e cadeias. Iônicas: proporção 1:1 entre íons monoatômicos; proporções diferentes; introdução a íons compostos; proporções complexas com íons compostos. Íons compostos disponíveis: OH⁻, NH₄⁺, NO₃⁻, CO₃²⁻, SO₄²⁻ e PO₄³⁻. Os grupos são fornecidos já formados e permanecem inteiros.
+O NEXUS transforma a montagem de ligações químicas em uma atividade interativa. O estudante escolhe espécies, posiciona partículas em uma bancada e orienta elétrons de valência para construir representações de moléculas ou combinar íons. A proposta é apoiar aulas introdutórias de química, permitindo experimentar, observar o resultado e discutir o raciocínio com o professor.
 
-Modelo introdutório: dueto para H, octeto usual para C/N/O/F/P/S/Cl nos desafios propostos. Não modela radicais, octetos expandidos, geometria 3D, energia ou polaridade quantitativa. Nos desafios iônicos com elementos simples, os participantes começam neutros: elétrons da camada de valência percorrem arcos do metal ao receptor e as cargas se atualizam conforme a transferência. A camada anterior completa passa a ser a valência do cátion após esvaziar a externa. Nos desafios com íons compostos, todos os participantes já são íons; a associação equilibra cargas sem transferir elétrons adicionais aos grupos. As linhas iônicas indicam associação eletrostática, não pares compartilhados nem um retículo completo.
+O jogo trabalha compartilhamento e transferência de elétrons, dueto do hidrogênio e octeto nos desafios propostos, ligações simples, duplas e triplas, formação de cátions e ânions e proporções que equilibram cargas. Também introduz íons compostos e a interpretação de índices e parênteses em fórmulas.
 
-Teste da transferência: `node check-ionic.cjs`. O teste de navegador `node browser-probe.cjs` cobre NaCl (animação e desfazer), MgO (dois elétrons), MgCl₂ (duas etapas) e CaCO₃ (grupos preformados).
+É um protótipo em desenvolvimento. Os testes verificam seu comportamento técnico; sua eficácia pedagógica ainda precisa de avaliação com professores e alunos.
 
-Verificação: `node check.cjs` e `node --check dist/app.js`.
+## Duas atividades e 33 desafios
 
-Ligações covalentes exigem orientação: arraste um domínio para girar somente seus elétrons, a borda para girar o conjunto e o centro para mover. Os domínios verdes dos dois átomos precisam apontar um para o outro (tolerância de 36°, com encaixe no alinhamento exato ao soltar) e estar próximos antes da mesclagem. Q/E giram o domínio selecionado; sem seleção de domínio, giram o conjunto. A escolha da ordem reorganiza os elétrons livres em grupos de 1, 2 ou 3 para a ligação. Pares não ligantes aparecem em roxo; os domínios livres podem ser reorientados sem desfazer conexões existentes neste modelo 2D. Testes de orientação: `node check-domains.cjs`.
+| Atividade | Progressão | Exemplos |
+| --- | --- | --- |
+| Ligações covalentes · 16 desafios | Dois átomos iguais; dois diferentes; moléculas maiores; três elementos e cadeias | H₂, O₂, N₂, HF, H₂O, NH₃, CH₄, CO₂, HCN e CH₃OH |
+| Ligações iônicas · 17 desafios | Transferência entre dois átomos; proporções maiores; íons compostos; proporções com grupos compostos | NaCl, MgO, MgCl₂, Al₂O₃, NaOH, Ca(OH)₂, Ca₃(PO₄)₂ e Al₂(SO₄)₃ |
 
-O seletor da ordem fica acima da bancada. Desafios com uma única ordem de ligação iniciam nessa ordem (O₂ e CO₂: dupla; N₂: tripla). Desafios com ordens mistas começam em simples. O seletor agrupa os elétrons, sem forçar uma ordem global: a quantidade de pares disponíveis e alinhados determina a ligação. É possível completar uma ligação existente alinhando os elétrons restantes e aproximando novamente. Guias de proximidade indicam se os domínios estão alinhados.
+São quatro níveis selecionáveis por atividade, com acesso livre. O inventário contém **13 elementos** — H, C, N, O, F, P, S, Cl, Na, K, Mg, Ca e Al — e **6 íons compostos**: OH⁻, NH₄⁺, NO₃⁻, CO₃²⁻, SO₄²⁻ e PO₄³⁻. As espécies disponíveis dependem do nível escolhido.
 
-Abertura com cientista maior e glow azul, esferas aqua em camadas independentes com flutuação, detalhes orbitais e controles arredondados. A animação respeita a preferência `prefers-reduced-motion` do dispositivo. A direção visual está em `dist/orbital.css`; a camada do cientista e seu prompt estão documentados em `image-prompt.md`.
+## Como jogar
 
-O painel acima da bancada informa ao vivo se falta aproximação ou rotação. O tracejado verde só aparece quando o mesmo critério de união está satisfeito. Scripts e estilos são versionados na URL para evitar reuso de versões antigas. Teste com mouse em Chrome isolado: node browser-probe.cjs (usa Playwright do runtime local); cobre distância, desalinhamento, alinhamento aproximado, tracejado durante arraste, união ao soltar e validação do O₂.
+1. Escolha uma atividade, um nível e um desafio.
+2. Leia a fórmula e a dica; clique no banco de espécies ou arraste partículas para a bancada.
+3. No modo covalente, arraste um domínio verde para girar seus elétrons independentemente. Arrastar a borda gira o conjunto; arrastar o centro move o átomo.
+4. Aproxime domínios disponíveis e alinhados. O tracejado aparece quando o contato permite uma ligação; solte para uni-los. O agrupamento de elétrons ajuda a preparar contatos simples, duplos ou triplos.
+5. No modo iônico com elementos simples, aproxime doador e receptor e observe os elétrons percorrerem um arco, formando as cargas. Nos desafios com íons compostos, os participantes já chegam carregados e devem ser associados em proporções corretas.
+6. Use **Verificar montagem** para receber o retorno e registrar a conclusão no navegador.
 
+Setas movem a partícula selecionada. **Q/E** giram o domínio selecionado ou o conjunto; **Delete** remove uma partícula. O diálogo **Como jogar** explica os controles. Música e efeitos “plop” têm controles independentes; a reprodução de áudio depende de interação do usuário.
 
-Movimento independente: cada domínio mantém um deslocamento angular próprio, sem alterar a rotação dos outros. O encaixe da ligação ajusta apenas os dois domínios envolvidos. O teste de navegador monta H–C≡N preservando C–H e verifica arraste individual e Q/E.
+O progresso é local: não há conta de aluno, sincronização entre dispositivos ou painel de turma. A montagem em andamento não é recuperada ao trocar de desafio ou fechar a sessão.
 
-Correção do HCN: C–H e C≡N podem ser formadas sem alternar o agrupamento global, e uma ligação C–N pode receber pares adicionais. Testes: node check-contact.cjs e o fluxo misto no navegador. Música com ganho reforçado e harmônico grave adicional para caixas pequenas; a saída real foi medida em RMS acima de 0,012 no volume inicial. Prévia: output/nexus-baixo-preview.wav, gerada por node audio-preview.cjs.
+## Uso pedagógico e limites do modelo
 
-Revisão pela referência local: ver music-reference-notes.md. Prévia atual: output/nexus-baixo-riff-preview.wav.
+O professor pode pedir que o estudante preveja a combinação, construa a representação e explique por que ela funciona. Comparar O₂ com N₂, NaCl com MgCl₂ e Ca(OH)₂ com Ca₃(PO₄)₂ ajuda a discutir pares compartilhados, cargas e proporções.
 
-Estrutura musical atual: nota-base repetida por vários compassos, variação curta e retorno à base; mantém 6/8 e 112 BPM. Prévia: output/nexus-baixo-base-variacoes-preview.wav.
+Os desenhos são modelos didáticos 2D. Não calculam geometria molecular, eletronegatividade quantitativa, energia, orbitais quânticos, ressonância ou um retículo cristalino completo. O arco iônico é uma convenção visual, não uma trajetória física real. Os grupos de elétrons manipuláveis não representam necessariamente um único orbital. Íons compostos são fornecidos inteiros, sem montagem de suas ligações internas.
 
+A correção atual verifica composição, conectividade e saturação das valências ou pareamento de cargas. **Não compara toda a conectividade com uma solução molecular específica**; isso precisa evoluir antes de ampliar o catálogo para isômeros. Mover partículas já ligadas pode alongar as conexões, sem ruptura automática. Acessibilidade e uso em aparelhos reais ainda precisam de auditoria.
 
+O [documento de projeto](docs/NEXUS_Documento_de_Projeto.pdf), com 23 páginas, detalha regras internas, catálogo completo, limitações, testes, prioridades e uma ficha de avaliação. Ele retrata a revisão anterior à publicação no GitHub; suas referências à hospedagem privada descrevem aquele momento. A edição deste repositório é disponibilizada pelo GitHub Pages.
 
+## Executar localmente
+
+O aplicativo é estático, feito com HTML, CSS, JavaScript e SVG, sem framework ou dependências externas de execução. Com Python instalado, na raiz do repositório:
+
+```sh
+python -m http.server 8000 --directory dist
+```
+
+Abra <http://localhost:8000>. Outro servidor HTTP estático também pode servir a pasta `dist`. Não há backend de química nem dependência do servidor do Collisions. O projeto ainda não oferece PWA ou instalador offline.
+
+## Estrutura do código
+
+| Caminho | Função |
+| --- | --- |
+| `dist/index.html` | Abertura, controles e bancada SVG |
+| `dist/chemistry.js` | Elementos, íons, níveis, desafios e validação |
+| `dist/domains.js` | Domínios covalentes, alinhamento e plano de contato |
+| `dist/ionic.js` | Cargas, transferência animada e associação iônica |
+| `dist/app.js` | Estado, gestos, teclado, navegação e desenho |
+| `dist/music.js` | Reprodução, volume, pausa e repetição musical |
+| `dist/*.css` e `dist/assets/` | Identidade azul/ciano, estilos, imagens e áudio |
+| `docs/` | Documento de projeto e imagens de apresentação |
+| `.github/workflows/pages.yml` | Testes e publicação automática de `dist` no GitHub Pages |
+
+A música ativa é `dist/assets/nexus-music-loop-smooth.wav`, preparada a partir do trecho fornecido pelo proponente, com suavização da emenda. Arquivos em `music-history/` e notas de referência registram experiências anteriores; não descrevem necessariamente a trilha ativa.
+
+## Verificações
+
+Com Node.js instalado, execute:
+
+```sh
+node check.cjs
+node check-domains.cjs
+node check-contact.cjs
+node check-ionic.cjs
+node check-oxygen-flow.cjs
+```
+
+Esses testes cobrem catálogo, composição, valência, alinhamento, contatos simples e múltiplos, fluxo do O₂, cargas durante a transferência e íons compostos. São executados também no fluxo de publicação.
+
+`browser-probe.cjs` e `test-user-music.cjs` apoiam a verificação automatizada em Chrome, mas ainda usam caminhos do ambiente de desenvolvimento original e precisam ser adaptados para outro computador. Não integram o teste portátil do GitHub Actions.
+
+## Publicação e colaboração
+
+O GitHub Pages publica apenas a pasta `dist`, após as verificações, a cada envio para `main`. A documentação permanece acessível no repositório. A configuração `.openai/hosting.json` registra a hospedagem original e não é necessária ao Pages.
+
+Sugestões podem ser registradas nas [Issues](https://github.com/Andre-prof/nexus/issues), indicando a atividade, o desafio, o navegador, os passos e o resultado esperado. As prioridades iniciais são clareza científica, previsibilidade dos gestos, acessibilidade, feedback explicativo e critérios de correção mais completos.
+
+## Origem e recursos
+
+O projeto foi desenvolvido a partir da proposta pedagógica e das escolhas visuais e sonoras do proponente. O Collisions, da Playmada, foi apresentado como referência de interação. NEXUS é uma implementação independente, sem vínculo declarado com a Playmada, e não distribui o código-fonte do Collisions.
+
+A imagem do cientista foi preparada para o projeto; a trilha deriva de áudio fornecido pelo proponente. A publicação não atribui uma licença de reutilização geral ao código ou aos recursos. Eventuais condições de redistribuição devem ser definidas pelo responsável pelo projeto.
