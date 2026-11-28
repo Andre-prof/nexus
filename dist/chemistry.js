@@ -170,12 +170,12 @@ const STAGES={
   ],
   "ion": [
     {
-      "name": "Dois íons · proporção 1:1",
-      "description": "Dois elementos, cargas de mesmo módulo e sinais opostos."
+      "name": "Dois átomos · transferência",
+      "description": "Observe a transferência de elétrons entre dois elementos, formando íons na proporção 1:1."
     },
     {
-      "name": "Mais íons · cargas diferentes",
-      "description": "Ajuste as proporções entre íons monoatômicos de dois elementos."
+      "name": "Mais átomos · proporções",
+      "description": "Distribua os elétrons do metal entre os receptores e forme íons em proporções diferentes."
     },
     {
       "name": "Primeiros íons compostos",

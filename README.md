@@ -6,7 +6,9 @@ Protótipo independente em português. Abra `dist/index.html` em um navegador. F
 
 Covalentes: dois átomos iguais; dois diferentes; mais de dois átomos; três elementos e cadeias. Iônicas: proporção 1:1 entre íons monoatômicos; proporções diferentes; introdução a íons compostos; proporções complexas com íons compostos. Íons compostos disponíveis: OH⁻, NH₄⁺, NO₃⁻, CO₃²⁻, SO₄²⁻ e PO₄³⁻. Os grupos são fornecidos já formados e permanecem inteiros.
 
-Modelo introdutório: dueto para H, octeto usual para C/N/O/F/P/S/Cl nos desafios propostos. Não modela radicais, octetos expandidos, geometria 3D, energia ou polaridade quantitativa. Íons já formados no módulo iônico; as linhas são pareamentos didáticos de carga, não ligações covalentes nem uma representação completa do retículo.
+Modelo introdutório: dueto para H, octeto usual para C/N/O/F/P/S/Cl nos desafios propostos. Não modela radicais, octetos expandidos, geometria 3D, energia ou polaridade quantitativa. Nos desafios iônicos com elementos simples, os participantes começam neutros: elétrons da camada de valência percorrem arcos do metal ao receptor e as cargas se atualizam conforme a transferência. A camada anterior completa passa a ser a valência do cátion após esvaziar a externa. Nos desafios com íons compostos, todos os participantes já são íons; a associação equilibra cargas sem transferir elétrons adicionais aos grupos. As linhas iônicas indicam associação eletrostática, não pares compartilhados nem um retículo completo.
+
+Teste da transferência: `node check-ionic.cjs`. O teste de navegador `node browser-probe.cjs` cobre NaCl (animação e desfazer), MgO (dois elétrons), MgCl₂ (duas etapas) e CaCO₃ (grupos preformados).
 
 Verificação: `node check.cjs` e `node --check dist/app.js`.
 

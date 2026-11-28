@@ -34,3 +34,4 @@ button,.tabs button,#difficulty,.tools select{border-radius:999px}
 .electron-domain{cursor:grab}.electron-domain:active{cursor:grabbing}.electron-domain circle{transition:fill-opacity .15s,stroke-opacity .15s}.electron-domain:hover circle{fill-opacity:.3;stroke-opacity:1}
 .bond-order-control{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 17px;color:#bde0e8;font-size:15px}.bond-order-control select{font:inherit;padding:10px 16px;background:#12313d;border:1px solid #65b6b0;border-radius:999px;color:#b7f6df}
 .bond-feedback{padding:12px 17px;margin:0 0 14px;border-radius:18px;border:1px solid #5ad5c44d;background:#102e38;color:#bcf1df;font-size:14px;line-height:1.5;min-height:46px}
+.flying-electron{filter:drop-shadow(0 0 5px #fff0a5)}button:disabled{opacity:.5;cursor:wait}.electron-arc{pointer-events:none}
