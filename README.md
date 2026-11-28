@@ -1,6 +1,6 @@
 # NEXUS — Laboratório de ligações
 
-Trilha atual: MP3 fornecido pelo usuário, reproduzido sem alteração em loop. Arquivo: dist/assets/nexus-music-user.mp3. Volume inicial 22%, separado dos efeitos. Teste: node test-user-music.cjs. As descrições de síntese abaixo registram versões anteriores.
+Trilha atual: versão filtrada do áudio do usuário para reduzir a textura e destacar o baixo rítmico. Arquivo ativo: dist/assets/nexus-music-bass-clean.mp3. Original preservado em dist/assets/nexus-music-user.mp3. Volume inicial 22%, separado dos efeitos. Teste: node test-user-music.cjs. As descrições de síntese abaixo registram versões anteriores.
 
 Protótipo independente em português. Abra `dist/index.html` em um navegador. Funciona sem servidor ou dependências externas, com progresso salvo no navegador quando disponível.
 
@@ -32,4 +32,5 @@ Correção do HCN: C–H e C≡N podem ser formadas sem alternar o agrupamento g
 Revisão pela referência local: ver music-reference-notes.md. Prévia atual: output/nexus-baixo-riff-preview.wav.
 
 Estrutura musical atual: nota-base repetida por vários compassos, variação curta e retorno à base; mantém 6/8 e 112 BPM. Prévia: output/nexus-baixo-base-variacoes-preview.wav.
+
 

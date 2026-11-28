@@ -3,11 +3,12 @@ const {chromium}=require('C:/Users/Andre/.cache/codex-runtimes/codex-primary-run
  browser=await chromium.launch({executablePath:'C:/Program Files/Google/Chrome/Application/chrome.exe',headless:true,args:['--disable-gpu']});const page=await browser.newPage();page.on('pageerror',e=>{throw e});await page.goto('http://127.0.0.1:'+server.address().port);
  await page.locator('#music').click();await page.waitForFunction(()=>nexusMusic.playing&&nexusMusic.audio.currentTime>.15);
  assert(await page.evaluate(()=>nexusMusic.audio.loop&&nexusMusic.audio.playbackRate===1&&nexusMusic.audio.volume===.22));
- const response=await page.request.get(await page.evaluate(()=>nexusMusic.audio.currentSrc));const served=await response.body();assert.equal(crypto.createHash('sha256').update(served).digest('hex'),crypto.createHash('sha256').update(fs.readFileSync('C:/Users/Andre/Desktop/music.mp3')).digest('hex'),'arquivo servido é exatamente o enviado');
+ const response=await page.request.get(await page.evaluate(()=>nexusMusic.audio.currentSrc));const served=await response.body();assert.equal(crypto.createHash('sha256').update(served).digest('hex'),crypto.createHash('sha256').update(fs.readFileSync('dist/assets/nexus-music-bass-clean.mp3')).digest('hex'),'arquivo servido é a versão de baixo limpa');
  await page.evaluate(()=>{window.musicRef=nexusMusic.audio});await page.evaluate(()=>startNexusMusic());assert(await page.evaluate(()=>window.musicRef===nexusMusic.audio),'não sobrepõe reproduções');
  await page.evaluate(()=>nexusMusic.audio.currentTime=nexusMusic.audio.duration-.1);await page.waitForFunction(()=>nexusMusic.audio.currentTime<1&&nexusMusic.playing);
  await page.locator('#musicVolume').fill('12');assert.equal(await page.evaluate(()=>nexusMusic.audio.volume),.12);
  await page.locator('#sound').click();assert(await page.evaluate(()=>!sound&&nexusMusic.playing));
  await page.locator('#music').click();assert(await page.evaluate(()=>!nexusMusic.playing&&nexusMusic.audio.paused));await page.locator('#startCovalent').click();assert(await page.evaluate(()=>!nexusMusic.playing),'respeita pausa manual');
- await page.locator('#music').click();await page.waitForFunction(()=>nexusMusic.playing);console.log('MP3 verificado no navegador: bytes preservados, reprodução, repetição, volume, pausa, retomada e efeitos independentes.');
+ await page.locator('#music').click();await page.waitForFunction(()=>nexusMusic.playing);console.log('Baixo limpo verificado no navegador: arquivo correto, reprodução, repetição, volume, pausa, retomada e efeitos independentes.');
 }finally{if(browser)await browser.close();server.close()}})().catch(e=>{console.error(e);process.exitCode=1});
+
