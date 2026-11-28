@@ -21,6 +21,7 @@ const assert=require('node:assert/strict');
   await page.locator('#sound').click();assert(await page.evaluate(()=>!sound&&nexusMusic.timer!==null),'efeitos independentes da música');await page.locator('#sound').click();
   await page.locator('#musicVolume').fill('12');assert.equal(await page.evaluate(()=>nexusMusic.volume),12);
   await page.locator('#music').click();assert(await page.evaluate(()=>nexusMusic.timer===null&&nexusMusic.voices.size===0),'pausa interrompe todas as notas');
+  if(process.argv.includes('--music-only')){console.log('MUSIC CHECKS PASSED: measured output, volume, pause, single scheduler and independent effects.');return}
   await page.locator('#startCovalent').click();await page.locator('.challenge').filter({hasText:'O₂'}).click();
   assert(await page.evaluate(()=>nexusMusic.timer===null),'respeita a música desligada ao entrar no jogo');
   await page.locator('#music').click();await page.waitForFunction(()=>nexusMusic.timer!==null);await page.locator('#music').click();

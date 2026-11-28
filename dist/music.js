@@ -1,22 +1,33 @@
-/* NEXUS: composição original para baixo sintetizado, 92 BPM, sem samples externos. */
-const NEXUS_BASS_BPM=92;
+/* NEXUS: riff original de baixo, 104 BPM. Corda dedilhada sintetizada, sem samples. */
+const NEXUS_BASS_BPM=104;
 const NEXUS_BASS_PATTERN=[
- [0,40,.65],[1.5,40,.3],[2.5,43,.3],[3.25,47,.4],
- [4,40,.8],[5.5,38,.3],[6.25,40,.35],[7,35,.65],
- [8,40,.65],[9.25,47,.3],[10,43,.5],[11.5,40,.3],
- [12,38,.7],[13.5,35,.3],[14.25,38,.3],[15,40,.65],
- [16,40,.7],[17.5,40,.3],[18.25,43,.4],[19.25,45,.4],
- [20,47,.6],[21.5,43,.35],[22.25,40,.4],[23.25,38,.45],
- [24,35,.7],[25.5,38,.3],[26.25,40,.4],[27.25,43,.4],
- [28,38,.7],[29.5,35,.3],[30.25,38,.3],[31,40,.7]
+ [0,35,.26,1],[.75,35,.13,.48],[1.5,38,.28,.84],[2.25,40,.23,.78],[3.25,35,.34,.94,38],
+ [4,35,.4,.95],[5.25,35,.12,.35],[5.75,33,.2,.7],[6.5,35,.3,.9],[7.25,42,.2,.64],
+ [8,35,.28,1],[8.75,35,.14,.45],[9.5,40,.35,.86,38],[10.5,38,.23,.8],[11.25,35,.28,.94],
+ [12,33,.45,.88],[13.25,35,.15,.6],[14,38,.27,.78],[15,35,.46,.96,38],
+ [16,35,.27,1],[16.75,35,.13,.45],[17.5,38,.22,.8],[18.25,42,.28,.85],[19.25,40,.28,.8],
+ [20,35,.32,.94,40],[21.25,35,.13,.4],[22,33,.23,.7],[22.75,35,.28,.9],[23.5,38,.15,.55],
+ [24,40,.36,.86],[25.25,38,.24,.78],[26,35,.32,.95],[27,33,.28,.8],
+ [28,35,.34,1],[29,35,.12,.35],[29.75,38,.24,.75],[30.5,33,.2,.65],[31.25,35,.28,.9,38]
 ];
-function nexusBassNote(ctx,out,midi,time,length,voices){
- const frequency=440*Math.pow(2,(midi-69)/12),amp=ctx.createGain();
- amp.gain.setValueAtTime(.0001,time);amp.gain.exponentialRampToValueAtTime(.46,time+.018);amp.gain.exponentialRampToValueAtTime(.2,time+.09);amp.gain.exponentialRampToValueAtTime(.0001,time+length+.14);amp.connect(out);
- for(const [type,ratio,level]of [['triangle',1,.6],['sine',.5,.2],['sine',2,.4]]){
-  const osc=ctx.createOscillator(),gain=ctx.createGain();osc.type=type;osc.frequency.setValueAtTime(frequency*ratio*1.012,time);osc.frequency.exponentialRampToValueAtTime(frequency*ratio,time+.045);gain.gain.value=level;osc.connect(gain);gain.connect(amp);osc.start(time);osc.stop(time+length+.16);
-  if(voices){voices.add(osc);osc.onended=()=>voices.delete(osc)}
- }
+const NEXUS_STRING_CACHE=new Map();
+function nexusPluckedString(ctx,midi){
+ const key=ctx.sampleRate+':'+midi;if(NEXUS_STRING_CACHE.has(key))return NEXUS_STRING_CACHE.get(key);
+ const frequency=440*Math.pow(2,(midi-69)/12),period=Math.round(ctx.sampleRate/frequency-.5),line=new Float32Array(period),data=new Float32Array(Math.ceil(ctx.sampleRate*1.8));
+ let seed=1731+midi;const noise=()=>{seed=(1664525*seed+1013904223)>>>0;return seed/4294967296*2-1};
+ for(let i=0;i<period;i++){const t=i/period,pluck=t<.22?t/.22:(1-t)/.78;line[i]=(pluck*2-1)*.75+noise()*.12}
+ let peak=0;
+ for(let i=0;i<data.length;i++){const j=i%period,value=line[j];data[i]=value;line[j]=.4975*(value+line[(j+1)%period]);peak=Math.max(peak,Math.abs(value))}
+ const buffer=ctx.createBuffer(1,data.length,ctx.sampleRate),channel=buffer.getChannelData(0);for(let i=0;i<data.length;i++)channel[i]=data[i]/(peak||1)*.85;
+ NEXUS_STRING_CACHE.set(key,buffer);return buffer;
+}
+function nexusBassNote(ctx,out,midi,time,length,voices,velocity=1,slideFrom=null){
+ const source=ctx.createBufferSource(),amp=ctx.createGain(),tone=ctx.createBiquadFilter(),drive=ctx.createWaveShaper();source.buffer=nexusPluckedString(ctx,midi);
+ const curve=new Float32Array(1024);for(let i=0;i<curve.length;i++)curve[i]=Math.tanh((i/(curve.length-1)*2-1)*1.7)/Math.tanh(1.7);drive.curve=curve;
+ tone.type='lowpass';tone.frequency.setValueAtTime(680,time);tone.frequency.exponentialRampToValueAtTime(280,time+.13);tone.Q.value=.65;
+ amp.gain.setValueAtTime(.0001,time);amp.gain.exponentialRampToValueAtTime(.72*velocity,time+.006);amp.gain.exponentialRampToValueAtTime(.22*velocity,time+.075);amp.gain.setTargetAtTime(.0001,time+length,.028);
+ if(slideFrom!==null){source.playbackRate.setValueAtTime(Math.pow(2,(slideFrom-midi)/12),time);source.playbackRate.exponentialRampToValueAtTime(1,time+.075)}
+ source.connect(drive);drive.connect(tone);tone.connect(amp);amp.connect(out);source.start(time);source.stop(time+length+.16);if(voices){voices.add(source);source.onended=()=>voices.delete(source)}
 }
 function nexusLowPulse(ctx,out,time,voices){
  const osc=ctx.createOscillator(),gain=ctx.createGain();osc.type='sine';osc.frequency.setValueAtTime(83,time);osc.frequency.exponentialRampToValueAtTime(42,time+.16);gain.gain.setValueAtTime(.0001,time);gain.gain.exponentialRampToValueAtTime(.16,time+.016);gain.gain.exponentialRampToValueAtTime(.0001,time+.23);osc.connect(gain);gain.connect(out);osc.start(time);osc.stop(time+.25);if(voices){voices.add(osc);osc.onended=()=>voices.delete(osc)}
@@ -30,7 +41,7 @@ class NexusBassMusic{
   await this.ctx.resume();if(!this.enabled)return false;if(this.ctx.state!=='running')throw Error('Áudio ainda não foi liberado');this.unlocked=true;
   if(this.timer!==null)return true;
   this.next=this.ctx.currentTime+.08;this.step=0;const beat=60/NEXUS_BASS_BPM;
-  const tick=()=>{while(this.next<this.ctx.currentTime+.22){const index=this.step%128,position=index/4;for(const [p,n,d]of NEXUS_BASS_PATTERN)if(Math.abs(position-p)<.001)nexusBassNote(this.ctx,this.filter,n,this.next,d*beat,this.voices);if(index%16===0||index%16===10)nexusLowPulse(this.ctx,this.filter,this.next,this.voices);this.next+=beat/4;this.step++}};
+  const tick=()=>{while(this.next<this.ctx.currentTime+.22){const index=this.step%128,position=index/4;for(const [p,n,d,v,slide]of NEXUS_BASS_PATTERN)if(Math.abs(position-p)<.001)nexusBassNote(this.ctx,this.filter,n,this.next,d*beat,this.voices,v,slide??null);this.next+=beat/4;this.step++}};
   tick();this.timer=setInterval(tick,65);return true;
  }
  pause(){if(this.timer!==null)clearInterval(this.timer);this.timer=null;for(const osc of this.voices)try{osc.stop()}catch{}this.voices.clear()}
